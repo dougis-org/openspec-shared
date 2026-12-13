@@ -110,7 +110,7 @@ flowchart LR
     This scaffolds the directory `openspec/changes/<change-name>/` with `.openspec.yaml`. Every artifact and, later, every implementation change for this change lives inside `.worktrees/<change-name>` — never in the primary checkout. This lets multiple agents propose and implement different changes from the same repo clone at the same time. Reuse the worktree instead of recreating it if one already exists (e.g. started during an explore session).
 
 2.  **Generate Core Artifacts**:
-    Run `openspec status --change "<change-name>" --json` to read the build order, and iteratively create the following files under `openspec/changes/<change-name>/`:
+    Run `openspec status --change "<change-name>"` to read the build order, and iteratively create the following files under `openspec/changes/<change-name>/`. Each step's template, instruction and rules come from `openspec instructions <artifact> --change "<change-name>" --json`; nothing is pre-copied.
 
     *   **`proposal.md`**: Outlines *why* the change is needed (with current vs desired behavior, constraints, assumptions, edge cases), in-scope and out-of-scope (non-goals) boundaries, what changes, risks, and open questions.
         *   *Change Control Note*: Include a statement that if the scope changes during implementation, all artifacts must be updated and re-approved before proceeding.
@@ -118,10 +118,10 @@ flowchart LR
         *   *Task Assignment*: If this is issue-driven, assign the issue to the current owner.
     *   **`design.md`** (Requires `proposal`): Technical design mapping the proposal to implementation decisions. Includes architectural touchpoints, goal/non-goal mappings, architectural decisions (ADRs), functional & non-functional requirement mappings, rollback plans, and an operational blocking policy.
     *   **`specs/**/*.md`** (Requires `proposal`, `design`): Capability specifications detailing exact behavior changes.
-        *   Use `ADDED`, `MODIFIED`, and `REMOVED` sections.
+        *   Use `ADDED`, `MODIFIED`, `REMOVED`, and `RENAMED` sections.
         *   Document acceptance criteria strictly using BDD scenarios (**Given / When / Then**).
-        *   Ensure explicit traceability back to `design.md` requirements.
-    *   **`tasks.md`** (Requires `specs`): The complete, sequential checklist of activities. Must cover: Preparation, Execution, Pre-Commit Code Review, Validation, PR and Merge, and Post-Merge.
+        *   Non-functional requirements are ordinary `### Requirement:` blocks under the delta section they belong to, only for affected categories.
+    *   **`tasks.md`** (Requires `specs`): The complete, sequential checklist of activities. Must cover: Preparation, Preflight, Execution, Pre-Commit Code Review, Validation, PR and Merge, Post-Merge. It also holds requirement → scenario → task traceability.
     *   **`tests.md`** (Requires `tasks`): Strict test-driven cases mapped directly to tasks in `tasks.md` and acceptance scenarios in `specs/**/*.md`.
 
 > [!IMPORTANT]
@@ -162,5 +162,5 @@ Defined in `skills/openspec-archive-change/SKILL.md`:
 
 *   **Phase discipline**: no application code during Explore or Propose.
 *   **No placeholders**: artifacts are fully fleshed out, never `TODO` text.
-*   **Traceability**: the spec's Traceability block links requirements to scenarios and tasks; `tests.md` cases map to tasks and scenarios.
+*   **Traceability**: `tasks.md` carries requirement → scenario → task; `tests.md` cases map to tasks and scenarios.
 *   **Process lives in the skills**: reference them from artifacts; do not restate them.

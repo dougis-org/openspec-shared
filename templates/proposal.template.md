@@ -21,7 +21,13 @@
 
 ## What Changes
 
--
+### New Capabilities
+
+- <capability-path> — <durable behavior it covers>
+
+### Modified Capabilities
+
+- <existing capability-path> — <requirement-level change>
 
 ## Risks
 

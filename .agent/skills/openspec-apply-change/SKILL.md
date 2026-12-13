@@ -19,20 +19,20 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 ## Steps
 
-1. **Status and instructions**
+1. **Status**
 
    ```bash
-   openspec status --change "<name>" --json
-   openspec instructions apply --change "<name>" --json
+   openspec status --change "<name>"
    ```
 
-   - `state: "blocked"` → show missing artifacts, suggest the propose skill.
-   - `state: "all_done"` → suggest archive.
+   - Any artifact still `[ ]` or blocked → show the missing artifacts and suggest the propose skill.
+   - Every artifact `[x]` and every task checked → suggest archive.
    - If the `tests` artifact is missing, create it from the tests template.
+   - Do not run `openspec instructions apply`: it echoes every task line and adds nothing this skill does not already carry.
 
 2. **Read context (minimal)**
 
-   Read the `tasks`, `tests`, and `specs` files from `contextFiles`. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous, or to extract `## GitHub Issues`. Follow `contextFiles` as returned; do not assume file names.
+   Read `tasks.md`, `tests.md`, and every `specs/**/spec.md` under the change directory. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous, or to extract `## GitHub Issues`.
 
 3. **Enter the change's worktree**
 
@@ -78,7 +78,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
     Each iteration, collect every signal, then fix everything in one commit:
 
-    - Failing required checks: `gh pr checks <PR-URL> --required --json name,bucket,link`; for failures `gh run view <run-id> --log-failed`. Quality-gate and coverage failures are fixed in code, never waived.
+    - Failing required checks: `gh pr checks <PR-URL> --required --json name,bucket,link`; for a failure, `gh run view <run-id> --log-failed` filtered to the failing step's error lines (read the tail, not the whole log). Quality-gate and coverage failures are fixed in code, never waived.
     - Unresolved review threads: `gh api graphql` on `pullRequest.reviewThreads(first:100) { pageInfo { hasNextPage endCursor } nodes { id isResolved isOutdated path original: comments(first:1) { nodes { body author { login } } } latest: comments(last:1) { nodes { body author { login } } } } }`; paginate only while `hasNextPage` is true. (`gh pr view --json` has no `reviewThreads` field.) Consider only unresolved threads; read the original comment and the latest reply (fetch the full thread when they differ) so the finding is not hidden by replies.
     - review-pr findings from the sub-agent.
 

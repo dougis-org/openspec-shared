@@ -1,19 +1,19 @@
 #!/bin/sh
 # init-change.sh — Initialize a new OpenSpec change in an isolated git worktree.
-# Usage: ./scripts/init-change.sh <change-name> [capability-name]
+# Usage: init-change.sh <change-name>
 #
 # Creates a dedicated worktree at .worktrees/<change-name>/ on branch opsx/<change-name>,
-# then runs `openspec new change` inside it and copies schema templates into place.
+# then runs `openspec new change` inside it. Artifacts are not pre-copied: the agent
+# fetches each one from the schema with `openspec instructions <artifact> --change <name>`.
 #
 # Language-agnostic: requires only POSIX sh, git, openspec CLI, and standard UNIX tools.
 
 set -e
 
 CHANGE_NAME="$1"
-CAPABILITY_NAME="${2:-new-capability}"
 
 if [ -z "$CHANGE_NAME" ]; then
-  echo "Usage: $0 <change-name> [capability-name]" >&2
+  echo "Usage: $0 <change-name>" >&2
   exit 1
 fi
 
@@ -28,15 +28,12 @@ if ! validate_kebab "$CHANGE_NAME"; then
   exit 1
 fi
 
-if ! validate_kebab "$CAPABILITY_NAME"; then
-  echo "Invalid capability name: \"$CAPABILITY_NAME\". Use kebab-case (e.g. my-capability)." >&2
-  exit 1
-fi
-
-# Resolve repo root as the parent of the directory containing this script.
-# Expects to live at <repo>/scripts/init-change.sh (bootstrap copies it there, never symlinks it).
+# Resolve the repo root from wherever this script lives (repo root or scripts/).
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Not inside a git repository: $SCRIPT_DIR" >&2
+  exit 1
+}
 
 BRANCH_NAME="opsx/$CHANGE_NAME"
 WORKTREE_PATH="$REPO_ROOT/.worktrees/$CHANGE_NAME"
@@ -62,83 +59,17 @@ echo "Working in worktree: $WORKTREE_PATH (branch: $BRANCH_NAME)"
 
 (cd "$WORKTREE_PATH" && openspec new change "$CHANGE_NAME")
 
-CHANGE_DIR="$WORKTREE_PATH/openspec/changes/$CHANGE_NAME"
-CAPABILITY_DIR="$CHANGE_DIR/specs/$CAPABILITY_NAME"
-
-# ── Resolve schema templates dir ────────────────────────────────────────────
-# Prefer the active project schema's templates; fall back to the shared templates/ dir.
-
-SCHEMA_NAME=$(grep '^schema:' "$WORKTREE_PATH/openspec/config.yaml" 2>/dev/null | awk '{print $2}')
-SCHEMA_TEMPLATES=""
-
-if [ -n "$SCHEMA_NAME" ]; then
-  candidate="$WORKTREE_PATH/openspec/schemas/$SCHEMA_NAME/templates"
-  if [ -d "$candidate" ]; then
-    SCHEMA_TEMPLATES="$candidate"
-  fi
-fi
-
-# Fallback to the shared templates/ directory
-if [ -z "$SCHEMA_TEMPLATES" ]; then
-  SCHEMA_TEMPLATES="$REPO_ROOT/templates"
-fi
-
-echo "Using templates from: $SCHEMA_TEMPLATES"
-
-# ── Verify templates are present ─────────────────────────────────────────────
-# Check for all artifacts defined in the sdd-with-feedback-loop schema.
-# If a template is missing it means the schema templates dir is incomplete.
-
-for tmpl in proposal.md design.md tasks.md spec.md tests.md; do
-  if [ ! -f "$SCHEMA_TEMPLATES/$tmpl" ]; then
-    # tests.md is optional (not all schemas define it) — warn rather than abort
-    if [ "$tmpl" = "tests.md" ]; then
-      echo "  warn: template $tmpl not found in $SCHEMA_TEMPLATES — skipping tests artifact"
-    else
-      echo "Missing required template: $SCHEMA_TEMPLATES/$tmpl" >&2
-      exit 1
-    fi
-  fi
-done
-
-# ── Copy templates into the change directory ─────────────────────────────────
-
-mkdir -p "$CAPABILITY_DIR"
-
-copy_template() {
-  src="$1"
-  dst="$2"
-  if [ ! -f "$src" ]; then
-    return 0  # Optional templates silently skipped
-  fi
-  if [ -f "$dst" ]; then
-    echo "Refusing to overwrite existing file: $dst" >&2
-    exit 1
-  fi
-  cp "$src" "$dst"
-}
-
-copy_template "$SCHEMA_TEMPLATES/proposal.md"  "$CHANGE_DIR/proposal.md"
-copy_template "$SCHEMA_TEMPLATES/design.md"    "$CHANGE_DIR/design.md"
-copy_template "$SCHEMA_TEMPLATES/tasks.md"     "$CHANGE_DIR/tasks.md"
-copy_template "$SCHEMA_TEMPLATES/tests.md"     "$CHANGE_DIR/tests.md"
-copy_template "$SCHEMA_TEMPLATES/spec.md"      "$CAPABILITY_DIR/spec.md"
-
 # ── Summary ──────────────────────────────────────────────────────────────────
 
 echo ""
 echo "OpenSpec change initialized:"
-echo "  Change:     $CHANGE_NAME"
-echo "  Branch:     $BRANCH_NAME"
-echo "  Worktree:   $WORKTREE_PATH"
-echo "  Capability: $CAPABILITY_NAME"
+echo "  Change:   $CHANGE_NAME"
+echo "  Branch:   $BRANCH_NAME"
+echo "  Worktree: $WORKTREE_PATH"
 echo ""
-echo "Artifacts:"
-echo "  $WORKTREE_PATH/openspec/changes/$CHANGE_NAME/proposal.md"
-echo "  $WORKTREE_PATH/openspec/changes/$CHANGE_NAME/design.md"
-echo "  $WORKTREE_PATH/openspec/changes/$CHANGE_NAME/tasks.md"
-echo "  $WORKTREE_PATH/openspec/changes/$CHANGE_NAME/tests.md"
-echo "  $WORKTREE_PATH/openspec/changes/$CHANGE_NAME/specs/$CAPABILITY_NAME/spec.md"
-echo ""
-echo "All work on this change should happen inside the worktree:"
+echo "All work on this change happens inside the worktree:"
 echo "  cd $WORKTREE_PATH"
+echo ""
+echo "Create each artifact from the schema (they are not pre-copied):"
+echo "  openspec status --change $CHANGE_NAME"
+echo "  openspec instructions proposal --change $CHANGE_NAME --json"

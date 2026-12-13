@@ -41,7 +41,7 @@ Optional: `last-reviewed-sha`, the HEAD at the previous review of this branch. W
    *Do not suggest adding comments, docstrings, type annotations, or test coverage for code that is not part of the diff. Do not propose speculative abstractions.*
 
 3. **Report Findings**
-   Return a structured review report in this exact format (write "None" if no findings):
+   One line per finding, no preamble and no restating the diff. Return a structured review report in this exact format (write "None" if no findings):
 
    ```
    ## Pre-Commit Review Report

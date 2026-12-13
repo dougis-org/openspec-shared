@@ -38,7 +38,7 @@ A kebab-case change name or a description of what to build, or a GitHub issue re
 
 4. **Create the change directory** (inside the worktree): `openspec new change "<name>"` creates `openspec/changes/<name>/` with `.openspec.yaml`.
 
-5. **Get the build order:** `openspec status --change "<name>" --json` once; note `applyRequires` and each artifact's dependencies.
+5. **Get the build order:** `openspec status --change "<name>"` once; create the artifacts it lists in the order shown, and treat an artifact whose instruction marks it conditional as optional.
 
 6. **Create artifacts in dependency order until apply-ready**
 
@@ -49,7 +49,7 @@ A kebab-case change name or a description of what to build, or a GitHub issue re
    - Write the file from `template`. Treat `context` and `rules` as constraints; never copy them into the file.
    - Verify the file exists, and show `Created <artifact-id>`.
 
-   Continue until every `applyRequires` artifact is done (this includes `tests`). For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
+   Continue until every artifact the status listed is done. For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
 
 7. **Final status:** `openspec status --change "<name>"`.
 
@@ -59,7 +59,7 @@ Summarize: change name and location, worktree `.worktrees/<name>`, artifacts cre
 
 ## Guardrails
 
-- Create every artifact in `apply.requires`; prefer reasonable decisions that keep momentum, and ask only if context is critically unclear.
+- Create every artifact the status lists (if its instruction marks it conditional, decide whether the change needs it); prefer reasonable decisions that keep momentum, and ask only if context is critically unclear.
 - If a change with that name already exists, ask whether to continue it or create a new one.
 - Always create or reuse the dedicated worktree before creating the change directory; never work in the primary checkout.
 - If this change arrived from an explore session that resolved every open question and the user explicitly said to proceed with the proposal, continue through design, specs, and tasks without a separate approval pause. Otherwise the proposal needs explicit human approval before design/specs/tasks/apply.

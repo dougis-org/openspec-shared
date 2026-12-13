@@ -1,5 +1,3 @@
-Only record what the proposal does not already say; write "see proposal" for goals, non-goals, risks or questions it covers.
-
 ## Context
 
 - Relevant architecture / dependencies / interfaces touched:
@@ -14,7 +12,7 @@ Only record what the proposal does not already say; write "see proposal" for goa
 
 - Chosen / alternatives considered / rationale and trade-offs:
 - Proposal element addressed:
-- Requirements and testability (functional / non-functional), with spec scenario reference:
+- Requirements and testability (functional / non-functional):
 
 ## Risks / Trade-offs
 

@@ -11,8 +11,8 @@ used across all dougis-org projects.
 | Path | Purpose |
 | ---- | ------- |
 | [`USAGE.md`](USAGE.md) | Comprehensive guide to the custom feedback-loop SDD workflow |
-| `config.yaml` | OpenSpec workflow configuration |
-| `templates/` | Proposal, design, spec, and tasks templates |
+| `openspec/config.yaml` | OpenSpec workflow configuration (schema, context, rules) |
+| `templates/` | Mirrors of the schema templates (`openspec/schemas/sdd-with-feedback-loop/templates/`) |
 | `skills/` | Source of truth for all agent skills (copied into every agent surface) |
 | `init-change.sh` | POSIX shell script to scaffold a new change |
 | `bootstrap.sh` | Bootstrap script — copies shared assets into a downstream repo |
@@ -106,26 +106,24 @@ For an in-depth, step-by-step walkthrough of the end-to-end spec-driven developm
 ### Scaffold a new change
 
 ```sh
-sh scripts/init-change.sh <change-name> [capability-name]
+sh scripts/init-change.sh <change-name>
 ```
 
-`change-name` and `capability-name` must be **kebab-case** (e.g. `add-login`, `auth`).
+`change-name` must be **kebab-case** (e.g. `add-login`).
 
 Examples:
 
 ```sh
-# Minimal — capability defaults to "new-capability"
 sh scripts/init-change.sh add-dark-mode
-
-# With an explicit capability name
-sh scripts/init-change.sh add-login auth
 
 # Via npm (if package.json is wired)
 npm run opsx:init-change -- add-dark-mode
 ```
 
-This runs `openspec new change <change-name>` then copies all four templates into
-`openspec/changes/<change-name>/specs/<capability-name>/`.
+This creates the change's worktree and branch, then runs `openspec new change <change-name>`.
+Artifacts are not pre-copied: generate each one from the schema with
+`openspec instructions <artifact> --change <change-name>`, which returns the template,
+instruction and rules for that step.
 
 Before starting implementation for that change, check out the repository's default branch
 and pull the latest remote state so the feature branch starts from current history. The

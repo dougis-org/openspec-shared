@@ -1,30 +1,24 @@
 ## ADDED Requirements
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../design.md) document, not a replacement.
-
-### Requirement: ADDED [capability requirement title]
+### Requirement: <name>
 
 The system SHALL <expected behavior>.
 
-#### Scenario: [happy path]
+#### Scenario: <name>
 
 - **Given** <initial context>
 - **When** <action>
 - **Then** <observable and measurable result>
 
-#### Scenario: [edge/failure path]
-
-- **Given** <initial context>
-- **When** <action>
-- **Then** <observable and measurable result>
+<!-- Non-functional requirements (performance, security, reliability) also go here, only for affected categories, as their own ### Requirement: blocks. Cross-reference a functional scenario instead of repeating it. -->
 
 ## MODIFIED Requirements
 
-### Requirement: MODIFIED [existing requirement title]
+### Requirement: <existing name>
 
 The system SHALL <updated behavior>.
 
-#### Scenario: [changed behavior]
+#### Scenario: <changed behavior>
 
 - **Given** <initial context>
 - **When** <action>
@@ -32,40 +26,14 @@ The system SHALL <updated behavior>.
 
 ## REMOVED Requirements
 
-### Requirement: REMOVED [removed requirement title]
+### Requirement: <removed name>
 
-Reason for removal:
+**Reason**: <why it is removed>
 
-## Traceability
+**Migration**: <what replaces it and how callers adapt>
 
-- Proposal element -> Requirement:
-- Design decision -> Requirement:
-- Requirement -> Task(s):
+## RENAMED Requirements
 
-## Non-Functional Acceptance Criteria
+### Requirement: FROM: <old name>
 
-Include only for affected categories; cross-reference functional scenarios instead of repeating them.
-
-### Requirement: Performance
-
-#### Scenario: Latency budget
-
-- **Given** <load/profile>
-- **When** <operation>
-- **Then** <target metric>
-
-### Requirement: Security
-
-#### Scenario: Access control
-
-- **Given** <actor>
-- **When** <action>
-- **Then** <expected control/denial>
-
-### Requirement: Reliability
-
-#### Scenario: Recovery behavior
-
-- **Given** <fault condition>
-- **When** <retry/recovery step>
-- **Then** <expected outcome>
+### Requirement: TO: <new name>

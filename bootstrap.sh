@@ -109,7 +109,7 @@ echo "==> Wiring openspec assets"
 mkdir -p openspec
 copy_asset "templates"                   "openspec/templates"
 copy_asset "openspec/schemas"            "openspec/schemas"
-copy_asset "config.yaml"                 "openspec/config.yaml"
+copy_asset "openspec/config.yaml"        "openspec/config.yaml"
 
 echo "==> Wiring scripts"
 

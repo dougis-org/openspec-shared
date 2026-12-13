@@ -5,7 +5,7 @@ description: Tests for the change
 
 # Tests
 
-Strict TDD per task: failing test first, minimal code to pass, refactor. Map each case to a task in `tasks.md` and a scenario in the specs.
+Strict TDD per task: failing test first, minimal code to pass, refactor.
 
 ## Test Cases
 

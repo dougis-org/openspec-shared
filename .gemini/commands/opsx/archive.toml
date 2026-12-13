@@ -16,16 +16,14 @@ Optional change name. If omitted, infer from context; if vague or ambiguous you 
 
 2. **Verify the PR.** Find the change's PR (git history or `gh pr list`). It MUST be merged, all required CI checks passed, and all review comments (including AI agents') addressed and resolved. If any condition fails, do NOT archive; tell the user what is outstanding ("CI checks failed", "Open review comments exist", "PR is not merged").
 
-3. **Check completeness.** `openspec status --change "<name>" --json`. If any artifact is not `done`, warn and confirm with the user before continuing (skip the question when all are `done`).
+3. **Check completeness.** `openspec status --change "<name>"`. If any artifact is not `[x]`, warn and confirm with the user before continuing (skip the question when all are done).
 
 4. **Finalize `tasks.md`** (skip if absent): replace remaining `YYYY-MM-DD` placeholders with today's date and mark every remaining `- [ ]` as `- [x]`. Write it back as part of the archive commit.
 
-5. **Sync delta specs** (skip if `openspec/changes/<name>/specs/` is absent). Compare each delta with `openspec/specs/<capability>/spec.md` and work out the adds, modifications, removals and renames.
+5. **Sync delta specs** (skip if `openspec/changes/<name>/specs/` is absent). Do not read the main specs yourself: spawn one inline sub-agent with the delta paths and their matching main specs. It compares each delta with `openspec/specs/<capability>/spec.md`, applies the adds, modifications, removals and renames, fixes relative links in every promoted spec (references to `design.md` / `tasks.md` become `../../changes/archive/YYYY-MM-DD-<name>/design.md` and `../../changes/archive/YYYY-MM-DD-<name>/tasks.md`), and returns one line per capability: `<capability>: +a ~m -r` or `CONFLICT: <reason>` (or `ALREADY SYNCED`). It writes nothing for a capability it cannot apply cleanly.
 
-   - **Clean delta** (applies without conflict): sync without asking, and include the summary in the final output.
-   - **Conflicts, or already synced:** show the combined summary and ask: `Sync now (recommended)` / `Archive without syncing` (changes needed), or `Archive now` / `Sync anyway` / `Cancel` (already synced).
-
-   To sync, use an inline subagent that applies each `openspec/changes/<name>/specs/<capability>/spec.md` to the matching main spec, given the delta summary. Then fix relative links in every promoted spec: references to `design.md` / `tasks.md` become `../../changes/archive/YYYY-MM-DD-<name>/design.md` and `../../changes/archive/YYYY-MM-DD-<name>/tasks.md`. Commit these with the archive commit.
+   - **All lines clean:** report the summary, commit the synced specs with the archive commit, and continue.
+   - **Any `CONFLICT`, `ALREADY SYNCED`, or failure:** show the combined summary and ask: `Sync now (recommended)` / `Archive without syncing` (changes needed), or `Archive now` / `Sync anyway` / `Cancel` (already synced).
 
 6. **Archive in a single commit.**
 
