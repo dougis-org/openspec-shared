@@ -24,10 +24,7 @@
 
 ## Operational Blocking Policy
 
-- If CI checks (including quality gates and coverage) fail:
-- If security checks fail:
-- If required reviews are blocked/stale:
-- Escalation path and timeout:
+- Escalation path and timeout for blocked CI, security, or required reviews (the fix-not-waive rule lives in the openspec tasks rule):
 
 ## Open Questions
 

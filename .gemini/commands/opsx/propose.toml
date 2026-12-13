@@ -49,9 +49,7 @@ A kebab-case change name or a description of what to build, or a GitHub issue re
    - Write the file from `template`. Treat `context` and `rules` as constraints; never copy them into the file.
    - Verify the file exists, and show `Created <artifact-id>`.
 
-   Continue until every artifact the status listed is done. For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
-
-7. **Final status:** `openspec status --change "<name>"`.
+   Continue until every artifact the status listed is done; that is the apply-ready state. For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
 
 ## Output
 

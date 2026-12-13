@@ -139,10 +139,10 @@ flowchart LR
 4.  **Local validation**: run the repo's CI-equivalent checks (tests, build, lint/static analysis, security checks, coverage). Commands and thresholds come from the repo's README / CLAUDE.md / AGENTS.md and CI config; this workflow names no tools. Docs-only changes need the build only. All must pass before any push.
 5.  **Pre-commit review**: before every commit, a sub-agent runs `openspec-review-code`; the primary agent silently applies all clearly-correct findings. The first review covers the whole branch, later ones only changes since the last reviewed commit.
 6.  **PR**: push, open the PR with `Closes #N` for linked issues, mark the issue `in-review`.
-7.  **Triage loop** (event-driven, no fixed sleeps): a `review-pr` sub-agent plus `gh pr checks --required --watch --fail-fast` run in parallel. Each iteration gathers failing required checks, unresolved review threads and review-pr findings, fixes them in one commit, validates, reviews, pushes once and resolves addressed threads. At most two fix iterations, then escalate to the user. Auto-merge is enabled only when the loop is clean; then watch until `MERGED`.
+7.  **Triage loop**: run the `pr-reviewer` skill (event-driven `gh pr checks --watch`, at most two fix iterations, auto-merge only when clean, then watch until `MERGED`). The skill is the single home for the loop.
 
 > [!IMPORTANT]
-> **Apply is complete only when the PR is merged with every required CI check passing**, including the repo's quality gates and coverage requirements. Fix failures in code. Never waive, lower, skip, or disable a check; if a gate looks wrong, ask the user. The change as a whole is done only after the archive stage.
+> **Apply is complete only when the PR is merged with every required check passing.** Fix failures in code; the fix-not-waive rule is the openspec tasks rule. The change as a whole is done only after the archive stage.
 
 ---
 

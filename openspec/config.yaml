@@ -1,8 +1,6 @@
 schema: sdd-with-feedback-loop
 
-context: |
-  Work in the change's worktree `.worktrees/<change-name>`, never the primary checkout (the propose skill creates it; the change's PR adds `.worktrees/` to `.gitignore`, or `.git/info/exclude` until then).
-  All file and folder references are project-root-relative.
+context: All paths are project-root-relative.
 
 rules:
   proposal:
@@ -20,4 +18,4 @@ rules:
 
   tasks:
     - "Definition of done: the PR is merged with every required CI check passing, including whatever quality gates the repo defines. Never waive, lower, skip, or disable a check to get green; if a gate looks wrong, pause and ask the user. The change as a whole is done only after archive and cleanup finish."
-    - "Open the PR with `Closes #N` for each linked issue; enable auto-merge only after review-pr reports zero findings and no thread is unresolved (never --admin); at most two fix iterations, then escalate."
+    - "Open the PR with `Closes #N` for each linked issue, then drive it with the pr-reviewer skill (auto-merge only when clean; at most two fix iterations, then escalate)."

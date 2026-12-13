@@ -11,7 +11,7 @@ metadata:
 
 Take ownership of a pull request and drive it to merge, in strict priority order: (1) build and tests green, (2) every PR comment addressed and its thread resolved, (3) remaining required checks (coverage, lint, security, etc.). Never hand off and walk away.
 
-This is the standalone form of the PR triage loop in `skills/openspec-apply-change`; keep the two consistent.
+This skill is the single home for the PR triage loop: `openspec-apply-change`, `openspec-archive-change`, and `get-next-project-issue` delegate to it.
 
 ## Input
 

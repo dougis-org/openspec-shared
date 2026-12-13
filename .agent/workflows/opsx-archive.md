@@ -36,7 +36,7 @@ Optional change name. If omitted, infer from context; if vague or ambiguous you 
 
    Fail with an error if the target already exists (suggest renaming or another date). The new path and the deletion MUST land in one commit, never two. `.openspec.yaml` moves with the directory.
 
-7. **Publish via doc-branch PR** (never push directly to the default branch). Put the commit on `doc/archive-YYYY-MM-DD-<name>`, `git push -u origin doc/archive-YYYY-MM-DD-<name>`, open a PR titled `docs: archive <name> (YYYY-MM-DD)`, run `gh pr merge <DOC-PR-URL> --auto --merge` (never `--admin`), and monitor it with the apply skill's PR triage loop until merged. The same CI definition of done applies.
+7. **Publish via doc-branch PR** (never push directly to the default branch). Put the commit on `doc/archive-YYYY-MM-DD-<name>`, `git push -u origin doc/archive-YYYY-MM-DD-<name>`, open a PR titled `docs: archive <name> (YYYY-MM-DD)`, run `gh pr merge <DOC-PR-URL> --auto --merge` (never `--admin`), and monitor it with the `pr-reviewer` skill until merged. The same CI definition of done applies.
 
 8. **Clean up** from the primary checkout, after both PRs are merged: `git worktree remove .worktrees/<name>`, `git fetch --prune`, `git branch -d <feature-branch> doc/archive-YYYY-MM-DD-<name>`. Never use `git branch -D` or `git worktree remove --force`. If a branch is not fully merged or the feature branch name cannot be determined reliably, warn, leave things in place, and show the commands instead of guessing.
 

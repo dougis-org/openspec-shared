@@ -31,8 +31,7 @@ Write the failing test first. One checkbox per task, naming its verification and
 ## PR and Merge
 
 - [ ] Open the PR with `Closes #N` for each linked issue
-- [ ] Drive it to merge with the apply skill's PR triage loop; enable auto-merge only when the loop is clean
-- [ ] Apply is done when the PR is merged with every required check passing
+- [ ] Drive it to merge with the `pr-reviewer` skill
 
 ## Traceability
 
