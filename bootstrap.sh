@@ -107,7 +107,6 @@ copy_asset ".github/prompts"             ".github/prompts"
 echo "==> Wiring openspec assets"
 
 mkdir -p openspec
-copy_asset "templates"                   "openspec/templates"
 copy_asset "openspec/schemas"            "openspec/schemas"
 copy_asset "openspec/config.yaml"        "openspec/config.yaml"
 

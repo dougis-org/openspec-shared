@@ -12,7 +12,7 @@ used across all dougis-org projects.
 | ---- | ------- |
 | [`USAGE.md`](USAGE.md) | Comprehensive guide to the custom feedback-loop SDD workflow |
 | `openspec/config.yaml` | OpenSpec workflow configuration (schema, context, rules) |
-| `templates/` | Mirrors of the schema templates (`openspec/schemas/sdd-with-feedback-loop/templates/`) |
+| `openspec/schemas/` | Canonical artifact templates and schema instructions |
 | `skills/` | Source of truth for all agent skills (copied into every agent surface) |
 | `init-change.sh` | POSIX shell script to scaffold a new change |
 | `bootstrap.sh` | Bootstrap script — copies shared assets into a downstream repo |
@@ -28,12 +28,14 @@ This shared repo provides assets for the following agents out of the box:
 | Surface | Agent | Contents |
 | ------- | ----- | -------- |
 | `.codex/` | OpenAI Codex | `skills/` |
+| `.agents/` | Antigravity IDE | `skills/` |
 | `.claude/` | Anthropic Claude | `skills/`, `commands/` |
 | `.gemini/` | Google Gemini | `skills/`, `commands/` |
 | `.github/` | GitHub Copilot / VS Code Copilot | `skills/`, `prompts/` |
+| `.agent/` | Antigravity CLI | `skills/`, `workflows/` |
 
-> **Note:** `.agent/` exists in this repository as an experimental surface. It is not
-> part of the default onboarding contract and is not wired by `bootstrap.sh`.
+> **Note:** `.agent/` and `.agents/` are the Antigravity CLI/IDE surfaces; both are wired by
+> `bootstrap.sh` alongside the primary `.codex`/`.claude`/`.gemini`/`.github` surfaces.
 
 ---
 
@@ -69,7 +71,7 @@ The script:
 - initializes or updates the submodule
 - creates the required directories
 - copies assets for all supported agent surfaces (`.codex/`, `.claude/`, `.gemini/`, `.github/`)
-- copies `openspec/templates`, `openspec/schemas`, `openspec/config.yaml`, and `scripts/init-change.sh`
+- copies `openspec/schemas`, `openspec/config.yaml`, and `scripts/init-change.sh`
 
 Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule — existing files, directories, and symlinks at managed paths are replaced.
 
@@ -79,8 +81,8 @@ Copies do not update automatically. After bumping the submodule, re-run bootstra
 
 ```sh
 git add .gitmodules .github/openspec-shared \
-    .codex .claude .gemini .github/skills .github/prompts \
-    openspec/templates openspec/config.yaml scripts/init-change.sh
+    .codex .claude .gemini .agents .agent .github/skills .github/prompts \
+    openspec/schemas openspec/config.yaml scripts/init-change.sh
 git commit -m "chore: add openspec-shared submodule and bootstrap assets"
 git push
 ```
