@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Explore phase sub-agent handler
+# Defines work using TDD/BDD approach and creates tests
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Parse arguments
+NO_STOP=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Usage: $0 [--no-stop]"
+            exit 1
+            ;;
+    esac
+done
+
+echo "=== Explore Phase ==="
+echo "Defining work and creating TDD/BDD tests..."
+echo "No-stop mode: $NO_STOP"
+
+# Spawn explore sub-agent
+if [[ "$NO_STOP" == "true" ]]; then
+    hc run hc-explore --no-stop "Run explore phase to define work and create TDD/BDD tests" &
+    echo "Running in background. Use 'hc ls' to monitor."
+else
+    hc run hc-explore "Run explore phase to define work and create TDD/BDD tests"
+fi
+
+echo "=== Explore Phase Complete ==="

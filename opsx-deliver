@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Multi-agent delivery orchestration command handler
+# Spawns sub-agents for explore, propose, apply, and archive phases
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Check for --no-stop flag
+NO_STOP=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Usage: $0 [--no-stop]"
+            exit 1
+            ;;
+    esac
+done
+
+echo "=== Multi-Agent Delivery Orchestration ==="
+echo "Starting delivery workflow..."
+echo "No-stop monitoring: $NO_STOP"
+
+# Check if worktree exists
+WORKTREE_DIR="${WORKTREE_DIR:-.worktrees/multi-agent-delivery-orchestration}"
+if [[ ! -d "$WORKTREE_DIR" ]]; then
+    echo "Error: Worktree directory does not exist: $WORKTREE_DIR"
+    echo "Please ensure the worktree has been created first."
+    exit 1
+fi
+
+# Create sub-agents for each phase
+# These run in parallel as they work on disjoint pieces
+
+echo "Spawning sub-agent for explore phase..."
+hc run hc-explore "Run explore phase to define work and create TDD/BDD tests" &
+EXPLORE_PID=$!
+
+echo "Spawning sub-agent for propose phase..."
+hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks" &
+PROPOSE_PID=$!
+
+echo "Spawning sub-agent for apply phase..."
+hc run hc-apply "Run apply phase to define work, commit changes, and open PR" &
+APPLY_PID=$!
+
+echo "Spawning sub-agent for archive phase..."
+hc run hc-archive "Run archive phase to create PR, monitor to merge, and prune worktree" &
+ARCHIVE_PID=$!
+
+echo ""
+echo "All sub-agents spawned. Monitoring progress..."
+echo "Press Ctrl+C to stop monitoring (sub-agents will continue in background)"
+echo ""
+
+# Monitor sub-agents if not in no-stop mode
+if [[ "$NO_STOP" == "false" ]]; then
+    # Wait for all sub-agents to complete
+    wait $EXPLORE_PID
+    wait $PROPOSE_PID
+    wait $APPLY_PID
+    wait $ARCHIVE_PID
+
+    echo "=== All sub-agents completed ==="
+    echo "Delivery workflow finished."
+else
+    echo "Running in no-stop mode. Use 'hc ls' to monitor progress."
+fi

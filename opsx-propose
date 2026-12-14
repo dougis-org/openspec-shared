@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Propose phase sub-agent handler
+# Generates complete proposal with design, specs, and tasks
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Parse arguments
+NO_STOP=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Usage: $0 [--no-stop]"
+            exit 1
+            ;;
+    esac
+done
+
+echo "=== Propose Phase ==="
+echo "Generating proposal with design, specs, and tasks..."
+echo "No-stop mode: $NO_STOP"
+
+# Spawn propose sub-agent
+if [[ "$NO_STOP" == "true" ]]; then
+    hc run hc-propose --no-stop "Run propose phase to generate complete proposal with design, specs, and tasks" &
+    echo "Running in background. Use 'hc ls' to monitor."
+else
+    hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks"
+fi
+
+echo "=== Propose Phase Complete ==="
