@@ -21,6 +21,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Accept and forward the idea/change argument to the hc agent
+ARGUMENTS+=("$@")
+
 echo "=== Explore Phase ==="
 echo "Defining work and creating TDD/BDD tests..."
 

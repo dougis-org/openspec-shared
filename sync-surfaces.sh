@@ -3,6 +3,8 @@ set -euo pipefail
 
 # Resolve paths before any cd operations
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORKTREE_OPENSEC_DIR="$(cd "$WORKTREE_DIR" && pwd)"
+OPENSEC_DIR="$(cd "$OPENSEC_DIR" && pwd)"
 OPENSEC_DIR="${OPENSEC_DIR:-$SCRIPT_DIR}"
 WORKTREE_DIR="${WORKTREE_DIR:-.worktrees/multi-agent-delivery-orchestration}"
 WORKTREE_OPENSEC_DIR="$WORKTREE_DIR/openspec"

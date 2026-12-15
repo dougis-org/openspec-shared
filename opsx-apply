@@ -21,6 +21,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Accept and forward the change-name argument to the hc agent
+ARGUMENTS+=("$@")
+
 echo "=== Apply Phase ==="
 echo "Defining work, committing changes, and opening PR..."
 

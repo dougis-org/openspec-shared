@@ -21,6 +21,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Accept and forward the change-name argument to the hc agent
+ARGUMENTS+=("$@")
+
 echo "=== Archive Phase ==="
 echo "Archiving completed work and pruning resources..."
 
