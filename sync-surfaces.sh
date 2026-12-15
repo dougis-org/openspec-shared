@@ -35,10 +35,7 @@ cd "$WORKTREE_OPENSEC_DIR"
 
 # Copy surfaces from openspec-shared to the worktree (including existing files)
 echo "=== Copying surfaces ==="
-cp -r "$SURFACES_SRC/"* "$SURFACES_DST/"
-
-# Check for failures
-if [[ $? -ne 0 ]]; then
+if ! cp -r "$SURFACES_SRC"/* "$SURFACES_DST/"; then
     echo "Error: Failed to copy surfaces"
     exit 1
 fi

@@ -9,6 +9,8 @@ cd "$SCRIPT_DIR"
 
 # Check for --no-stop flag
 NO_STOP=false
+# Collect any remaining arguments to forward to underlying hc agents
+ARGUMENTS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-stop)
@@ -16,9 +18,8 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         *)
-            echo "Unknown option: $1"
-            echo "Usage: $0 [--no-stop]"
-            exit 1
+            ARGUMENTS+=("$1")
+            shift
             ;;
     esac
 done
@@ -38,37 +39,33 @@ fi
 # Run phases sequentially to ensure proper dependency handling
 
 echo "Spawning sub-agent for explore phase..."
-hc run hc-explore "Run explore phase to define work and create TDD/BDD tests"
-EXPLORE_EXIT=$?
-if [[ $EXPLORE_EXIT -ne 0 ]]; then
-    echo "Error: Explore phase failed with exit code $EXPLORE_EXIT"
+hc run hc-explore "Run explore phase to define work and create TDD/BDD tests" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"
+if [[ $? -ne 0 ]]; then
+    echo "Error: Explore phase failed"
     exit 1
 fi
 echo "Explore phase completed successfully"
 
 echo "Spawning sub-agent for propose phase..."
-hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks"
-PROPOSE_EXIT=$?
-if [[ $PROPOSE_EXIT -ne 0 ]]; then
-    echo "Error: Propose phase failed with exit code $PROPOSE_EXIT"
+hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"
+if [[ $? -ne 0 ]]; then
+    echo "Error: Propose phase failed"
     exit 1
 fi
 echo "Propose phase completed successfully"
 
 echo "Spawning sub-agent for apply phase..."
-hc run hc-apply "Run apply phase to define work, commit changes, and open PR"
-APPLY_EXIT=$?
-if [[ $APPLY_EXIT -ne 0 ]]; then
-    echo "Error: Apply phase failed with exit code $APPLY_EXIT"
+hc run hc-apply "Run apply phase to define work, commit changes, and open PR" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"
+if [[ $? -ne 0 ]]; then
+    echo "Error: Apply phase failed"
     exit 1
 fi
 echo "Apply phase completed successfully"
 
 echo "Spawning sub-agent for archive phase..."
-hc run hc-archive "Run archive phase to create PR, monitor to merge, and prune worktree"
-ARCHIVE_EXIT=$?
-if [[ $ARCHIVE_EXIT -ne 0 ]]; then
-    echo "Error: Archive phase failed with exit code $ARCHIVE_EXIT"
+hc run hc-archive "Run archive phase to create PR, monitor to merge, and prune worktree" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"
+if [[ $? -ne 0 ]]; then
+    echo "Error: Archive phase failed"
     exit 1
 fi
 echo "Archive phase completed successfully"
