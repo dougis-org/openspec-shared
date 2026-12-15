@@ -7,10 +7,27 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# Collect any remaining arguments to forward to underlying hc agents
+ARGUMENTS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            shift
+            ;;
+        *)
+            ARGUMENTS+=("$1")
+            shift
+            ;;
+    esac
+done
+
 echo "=== Propose Phase ==="
 echo "Generating proposal with design, specs, and tasks..."
 
 # Spawn propose sub-agent
-hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks"
+if ! hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
+    echo "Error: Propose phase failed"
+    exit 1
+fi
 
 echo "=== Propose Phase Complete ==="
