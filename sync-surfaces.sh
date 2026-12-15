@@ -14,7 +14,13 @@
 
 set -e
 
-cd "$(dirname "$0")"
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$SCRIPT_DIR"
+
+if [ ! -d skills ]; then
+  echo "Error: skills/ directory not found under $SCRIPT_DIR" >&2
+  exit 1
+fi
 
 # body <skill-name> — skill file without its YAML frontmatter, LF line endings
 body() {

@@ -164,3 +164,93 @@ Defined in `skills/openspec-archive-change/SKILL.md`:
 *   **No placeholders**: artifacts are fully fleshed out, never `TODO` text.
 *   **Traceability**: `tasks.md` carries requirement → scenario → task; `tests.md` cases map to tasks and scenarios.
 *   **Process lives in the skills**: reference them from artifacts; do not restate them.
+
+---
+
+## OpsX Command Suite
+
+The opsX command suite provides a simplified interface to run OpenSpec phases using the `hc` (human-in-command) tool. Each command uses `hc run` syntax with template names instead of the old `--name --prompt` format.
+
+### Commands
+
+#### `/opsx-explore`
+Starts the explore phase with a vague idea, problem, or target capability.
+
+**Usage:**
+```bash
+/opsx-explore <idea or problem description> [--no-stop]
+```
+
+**Options:**
+- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
+
+**Example:**
+```bash
+/opsx-explore "Add real-time collaboration to the editor"
+```
+
+#### `/opsx-propose`
+Starts the propose phase to generate the 5 core artifacts in dependency order.
+
+**Usage:**
+```bash
+/opsx-propose <change-name> [--no-stop]
+```
+
+**Options:**
+- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
+
+**Example:**
+```bash
+/opsx-propose "real-time-collaboration"
+```
+
+#### `/opsx-apply`
+Starts the apply phase to implement tasks, commit changes, and open PR.
+
+**Usage:**
+```bash
+/opsx-apply <change-name> [--no-stop]
+```
+
+**Options:**
+- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
+
+**Example:**
+```bash
+/opsx-apply "real-time-collaboration"
+```
+
+#### `/opsx-archive`
+Starts the archive phase to sync specs, archive the change, and prune resources.
+
+**Usage:**
+```bash
+/opsx-archive <change-name> [--no-stop]
+```
+
+**Options:**
+- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
+
+**Example:**
+```bash
+/opsx-archive "real-time-collaboration"
+```
+
+### Background Mode
+
+The `--no-stop` flag allows opsX commands to run sub-agents in background mode, enabling continuous monitoring and preventing early termination during long-running operations like PR monitoring in the archive phase.
+
+**Monitoring background tasks:**
+```bash
+hc ls
+```
+
+**Stopping background tasks:**
+```bash
+hc stop <sub-agent-name>
+```
+
+---
+
+## Agent Instructions

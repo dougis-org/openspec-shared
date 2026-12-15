@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Apply phase sub-agent handler
+# Defines work, commits changes, and opens PR
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Parse --no-stop and collect the documented change-name argument
+NO_STOP=false
+ARGUMENTS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            ARGUMENTS+=("$1")
+            shift
+            ;;
+    esac
+done
+
+PROMPT="Run apply phase to define work, commit changes, and open PR"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". Change name: ${ARGUMENTS[*]}"
+fi
+
+echo "=== Apply Phase ==="
+echo "Defining work, committing changes, and opening PR..."
+
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-apply-$$")
+fi
+HC_ARGS+=(hc-apply "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
+    echo "Error: Apply phase failed"
+    exit 1
+fi
+
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Apply Phase Complete ==="
+fi

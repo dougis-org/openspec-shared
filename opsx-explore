@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Explore phase sub-agent handler
+# Defines work using TDD/BDD approach and creates tests
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Parse --no-stop and collect the documented idea/change argument
+NO_STOP=false
+ARGUMENTS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            ARGUMENTS+=("$1")
+            shift
+            ;;
+    esac
+done
+
+PROMPT="Run explore phase to define work and create TDD/BDD tests"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". User request: ${ARGUMENTS[*]}"
+fi
+
+echo "=== Explore Phase ==="
+echo "Defining work and creating TDD/BDD tests..."
+
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-explore-$$")
+fi
+HC_ARGS+=(hc-explore "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
+    echo "Error: Explore phase failed"
+    exit 1
+fi
+
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Explore Phase Complete ==="
+fi

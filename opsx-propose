@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Propose phase sub-agent handler
+# Generates complete proposal with design, specs, and tasks
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Parse --no-stop and collect the documented change-name argument
+NO_STOP=false
+ARGUMENTS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-stop)
+            NO_STOP=true
+            shift
+            ;;
+        *)
+            ARGUMENTS+=("$1")
+            shift
+            ;;
+    esac
+done
+
+PROMPT="Run propose phase to generate complete proposal with design, specs, and tasks"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". Change name: ${ARGUMENTS[*]}"
+fi
+
+echo "=== Propose Phase ==="
+echo "Generating proposal with design, specs, and tasks..."
+
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-propose-$$")
+fi
+HC_ARGS+=(hc-propose "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
+    echo "Error: Propose phase failed"
+    exit 1
+fi
+
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Propose Phase Complete ==="
+fi
