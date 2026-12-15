@@ -7,11 +7,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Collect any remaining arguments to forward to underlying hc agents
+# Parse --no-stop and collect the documented idea/change argument
+NO_STOP=false
 ARGUMENTS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-stop)
+            NO_STOP=true
             shift
             ;;
         *)
@@ -21,16 +23,27 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Accept and forward the idea/change argument to the hc agent
-ARGUMENTS+=("$@")
+PROMPT="Run explore phase to define work and create TDD/BDD tests"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". User request: ${ARGUMENTS[*]}"
+fi
 
 echo "=== Explore Phase ==="
 echo "Defining work and creating TDD/BDD tests..."
 
-# Spawn explore sub-agent
-if ! hc run hc-explore "Run explore phase to define work and create TDD/BDD tests" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-explore-$$")
+fi
+HC_ARGS+=(hc-explore "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
     echo "Error: Explore phase failed"
     exit 1
 fi
 
-echo "=== Explore Phase Complete ==="
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Explore Phase Complete ==="
+fi

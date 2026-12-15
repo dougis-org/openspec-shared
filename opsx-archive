@@ -7,11 +7,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Collect any remaining arguments to forward to underlying hc agents
+# Parse --no-stop and collect the documented change-name argument
+NO_STOP=false
 ARGUMENTS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-stop)
+            NO_STOP=true
             shift
             ;;
         *)
@@ -21,16 +23,27 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Accept and forward the change-name argument to the hc agent
-ARGUMENTS+=("$@")
+PROMPT="Run archive phase to create PR, monitor to merge, and prune worktree"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". Change name: ${ARGUMENTS[*]}"
+fi
 
 echo "=== Archive Phase ==="
 echo "Archiving completed work and pruning resources..."
 
-# Spawn archive sub-agent with lightest model
-if ! hc run hc-archive --model "claude-3-haiku-20240307" "Run archive phase to create PR, monitor to merge, and prune worktree" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-archive-$$")
+fi
+HC_ARGS+=(hc-archive --model "claude-3-haiku-20240307" "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
     echo "Error: Archive phase failed"
     exit 1
 fi
 
-echo "=== Archive Phase Complete ==="
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Archive Phase Complete ==="
+fi

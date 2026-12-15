@@ -5,7 +5,7 @@ Multi-agent delivery orchestration commands for Openspec.
 ## Commands
 
 ### `/opsx:deliver`
-Orchestrates the full multi-agent delivery workflow. Spawns parallel sub-agents for all phases:
+Orchestrates the full multi-agent delivery workflow. Runs sub-agents sequentially for all phases in the delivery worktree:
 - Explore: Define work and create TDD/BDD tests
 - Propose: Generate complete proposal with design, specs, and tasks
 - Apply: Define work, commit changes, and open PR
@@ -57,7 +57,7 @@ Archive phase - creates PR, monitors to merge, and prunes worktree. Uses lightes
 
 ## Multi-Agent Orchestration
 
-Each command spawns a dedicated sub-agent (`hc-*`) that works in parallel with other phases. The harness agent coordinates overall progress and monitors PRs through CI, review comments, and auto-merge.
+Each command spawns a dedicated sub-agent (`hc-*`). The harness agent coordinates overall progress and monitors PRs through CI, review comments, and auto-merge.
 
 ## Configuration
 

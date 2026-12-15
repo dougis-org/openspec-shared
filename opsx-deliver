@@ -2,14 +2,13 @@
 set -euo pipefail
 
 # Multi-agent delivery orchestration command handler
-# Spawns sub-agents for explore, propose, apply, and archive phases
+# Runs explore, propose, apply, and archive phases sequentially in the delivery worktree
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Check for --no-stop flag
+# Parse --no-stop and collect any arguments to forward to each hc agent
 NO_STOP=false
-# Collect any remaining arguments to forward to underlying hc agents
 ARGUMENTS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -24,47 +23,56 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-echo "=== Multi-Agent Delivery Orchestration ==="
-echo "Starting delivery workflow..."
-echo "No-stop monitoring: $NO_STOP"
-
-# Check if worktree exists
 WORKTREE_DIR="${WORKTREE_DIR:-.worktrees/multi-agent-delivery-orchestration}"
 if [[ ! -d "$WORKTREE_DIR" ]]; then
     echo "Error: Worktree directory does not exist: $WORKTREE_DIR"
     echo "Please ensure the worktree has been created first."
     exit 1
 fi
+WORKTREE_DIR="$(cd "$WORKTREE_DIR" && pwd)"
 
-# Run phases sequentially to ensure proper dependency handling
+echo "=== Multi-Agent Delivery Orchestration ==="
+echo "Starting delivery workflow..."
+echo "No-stop monitoring: $NO_STOP"
 
-echo "Spawning sub-agent for explore phase..."
-if ! hc run hc-explore "Run explore phase to define work and create TDD/BDD tests" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
-    echo "Error: Explore phase failed"
-    exit 1
-fi
-echo "Explore phase completed successfully"
+with_arguments() {
+    local prompt="$1"
+    if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+        printf '%s. User request: %s' "$prompt" "${ARGUMENTS[*]}"
+    else
+        printf '%s' "$prompt"
+    fi
+}
 
-echo "Spawning sub-agent for propose phase..."
-if ! hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
-    echo "Error: Propose phase failed"
-    exit 1
-fi
-echo "Propose phase completed successfully"
+run_phase() {
+    local phase="$1"
+    local template="$2"
+    local prompt="$3"
+    local name=""
+    local -a hc_args=(run)
 
-echo "Spawning sub-agent for apply phase..."
-if ! hc run hc-apply "Run apply phase to define work, commit changes, and open PR" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
-    echo "Error: Apply phase failed"
-    exit 1
-fi
-echo "Apply phase completed successfully"
+    if [[ "$NO_STOP" == "true" ]]; then
+        name="opsx-deliver-${phase}-$$"
+        hc_args+=(--bg --name "$name")
+    fi
+    hc_args+=(--cwd "$WORKTREE_DIR" "$template" "$(with_arguments "$prompt")")
 
-echo "Spawning sub-agent for archive phase..."
-if ! hc run hc-archive "Run archive phase to create PR, monitor to merge, and prune worktree" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
-    echo "Error: Archive phase failed"
-    exit 1
-fi
-echo "Archive phase completed successfully"
+    echo "Spawning sub-agent for $phase phase..."
+    if ! hc "${hc_args[@]}"; then
+        echo "Error: $phase phase failed to start"
+        exit 1
+    fi
+    if [[ -n "$name" ]] && ! hc wait "$name"; then
+        echo "Error: $phase phase failed"
+        exit 1
+    fi
+    echo "$phase phase completed successfully"
+}
+
+run_phase explore hc-explore "Run explore phase to define work and create TDD/BDD tests"
+run_phase propose hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks"
+run_phase apply hc-apply "Run apply phase to define work, commit changes, and open PR"
+run_phase archive hc-archive "Run archive phase to create PR, monitor to merge, and prune worktree"
 
 echo "=== All phases completed successfully ==="
 echo "Delivery workflow finished."

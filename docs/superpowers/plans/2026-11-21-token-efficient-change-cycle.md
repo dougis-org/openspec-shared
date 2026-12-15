@@ -6,7 +6,7 @@
 **Spec:** `docs/superpowers/specs/2026-11-21-token-efficient-change-cycle-design.md`
 
 ## Global Constraints
-- `skills/` is canonical; surfaces regenerated via `bash sync-surfaces.sh`; `templates/` kept and mirrors schema templates (tasks/design/tests).
+- `skills/` is canonical; surfaces regenerated via `sh sync-surfaces.sh`; `templates/` kept and mirrors schema templates (tasks/design/tests).
 - No artifact graph change; `tests.md` stays.
 - No tool names or numeric thresholds in CI/quality rules.
 

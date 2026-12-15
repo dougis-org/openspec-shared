@@ -7,11 +7,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Collect any remaining arguments to forward to underlying hc agents
+# Parse --no-stop and collect the documented change-name argument
+NO_STOP=false
 ARGUMENTS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-stop)
+            NO_STOP=true
             shift
             ;;
         *)
@@ -21,16 +23,27 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Accept and forward the change-name argument to the hc agent
-ARGUMENTS+=("$@")
+PROMPT="Run propose phase to generate complete proposal with design, specs, and tasks"
+if [[ ${#ARGUMENTS[@]} -gt 0 ]]; then
+    PROMPT+=". Change name: ${ARGUMENTS[*]}"
+fi
 
 echo "=== Propose Phase ==="
 echo "Generating proposal with design, specs, and tasks..."
 
-# Spawn propose sub-agent
-if ! hc run hc-propose "Run propose phase to generate complete proposal with design, specs, and tasks" "${ARGUMENTS[@]+"${ARGUMENTS[@]}"}"; then
+HC_ARGS=(run)
+if [[ "$NO_STOP" == "true" ]]; then
+    HC_ARGS+=(--bg --name "opsx-propose-$$")
+fi
+HC_ARGS+=(hc-propose "$PROMPT")
+
+if ! hc "${HC_ARGS[@]}"; then
     echo "Error: Propose phase failed"
     exit 1
 fi
 
-echo "=== Propose Phase Complete ==="
+if [[ "$NO_STOP" == "true" ]]; then
+    echo "Running in background. Use 'hc ls' to monitor progress."
+else
+    echo "=== Propose Phase Complete ==="
+fi
