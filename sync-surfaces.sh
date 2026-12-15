@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")"
-
-OPENSEC_DIR="${OPENSEC_DIR:-.}"
+# Resolve paths before any cd operations
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OPENSEC_DIR="${OPENSEC_DIR:-$SCRIPT_DIR}"
 WORKTREE_DIR="${WORKTREE_DIR:-.worktrees/multi-agent-delivery-orchestration}"
-SURFACES_DIR="$WORKTREE_DIR/openspec/config/surfaces"
+WORKTREE_OPENSEC_DIR="$WORKTREE_DIR/openspec"
+SURFACES_SRC="$OPENSEC_DIR/openspec/config/surfaces"
+SURFACES_DST="$WORKTREE_OPENSEC_DIR/config/surfaces"
 
 echo "=== Syncing surfaces ==="
 echo "OpenSec dir: $OPENSEC_DIR"
 echo "Worktree dir: $WORKTREE_DIR"
+echo "Surfaces source: $SURFACES_SRC"
+echo "Surfaces destination: $SURFACES_DST"
 
 # Check if worktree exists
 if [[ ! -d "$WORKTREE_DIR" ]]; then
@@ -17,12 +21,27 @@ if [[ ! -d "$WORKTREE_DIR" ]]; then
     exit 1
 fi
 
-# Change to worktree directory
-cd "$WORKTREE_DIR/openspec"
+# Check if source surfaces directory exists
+if [[ ! -d "$SURFACES_SRC" ]]; then
+    echo "Error: Source surfaces directory does not exist: $SURFACES_SRC"
+    exit 1
+fi
 
-# Copy surfaces from openspec-shared to the worktree
+# Create destination directory if it doesn't exist
+mkdir -p "$SURFACES_DST"
+
+# Change to worktree openspec directory
+cd "$WORKTREE_OPENSEC_DIR"
+
+# Copy surfaces from openspec-shared to the worktree (including existing files)
 echo "=== Copying surfaces ==="
-cp -r "$OPENSEC_DIR/openspec/config/surfaces/"* "$SURFACES_DIR/" 2>/dev/null || true
+cp -r "$SURFACES_SRC/"* "$SURFACES_DST/"
+
+# Check for failures
+if [[ $? -ne 0 ]]; then
+    echo "Error: Failed to copy surfaces"
+    exit 1
+fi
 
 echo "=== Surfaces synced ==="
-echo "Files updated in: $SURFACES_DIR"
+echo "Files updated in: $SURFACES_DST"

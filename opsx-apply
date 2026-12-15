@@ -7,32 +7,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Parse arguments
-NO_STOP=false
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --no-stop)
-            NO_STOP=true
-            shift
-            ;;
-        *)
-            echo "Unknown option: $1"
-            echo "Usage: $0 [--no-stop]"
-            exit 1
-            ;;
-    esac
-done
-
 echo "=== Apply Phase ==="
 echo "Defining work, committing changes, and opening PR..."
-echo "No-stop mode: $NO_STOP"
 
 # Spawn apply sub-agent
-if [[ "$NO_STOP" == "true" ]]; then
-    hc run hc-apply --no-stop "Run apply phase to define work, commit changes, and open PR" &
-    echo "Running in background. Use 'hc ls' to monitor."
-else
-    hc run hc-apply "Run apply phase to define work, commit changes, and open PR"
-fi
+hc run hc-apply "Run apply phase to define work, commit changes, and open PR"
 
 echo "=== Apply Phase Complete ==="
