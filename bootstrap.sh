@@ -8,7 +8,7 @@
 # Options:
 #   --copy    Accepted for backward compatibility; bootstrap always copies (never symlinks)
 #
-# Supported agent surfaces: .agents/  .codex/  .claude/  .gemini/  .github/  .agent/
+# Supported agent surfaces: .agents/  .codex/  .claude/  .gemini/  .github/  .agent/  .devin/
 #
 # Assets are always copied, never symlinked: symlinks into a submodule break in git
 # worktrees and on filesystems without symlink support.
@@ -95,6 +95,9 @@ copy_asset ".gemini/commands"            ".gemini/commands"
 
 # .agents/ — Antigravity IDE surface
 copy_asset "skills"                      ".agents/skills"
+
+# .devin/ — Devin CLI surface (skills live in place; no wrapper generation)
+copy_asset "skills"                      ".devin/skills"
 
 # .agent/ — Antigravity CLI surface (skills + workflows)
 copy_asset ".agent/skills"               ".agent/skills"

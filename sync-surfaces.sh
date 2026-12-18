@@ -5,10 +5,13 @@
 #   sh sync-surfaces.sh
 #
 # skills/ is the single source of truth. This script:
-#   1. Copies every skill in skills/ into .claude/ .gemini/ .github/ .agent/ (skills/ dirs)
+#   1. Copies every skill in skills/ into .claude/ .gemini/ .github/ .agent/ .agents/ .codex/ .devin/ (skills/ dirs)
 #   2. Regenerates the /opsx command wrappers for each surface from the matching skill body:
 #        .claude/commands/opsx/*.md   .gemini/commands/opsx/*.toml
 #        .github/prompts/opsx-*.prompt.md   .agent/workflows/opsx-*.md
+#
+# .agents/ .codex/ and .devin/ receive skills only — no wrapper generation: Devin CLI
+# reads skills in place, and .agents/.codex have no wrapper format of their own.
 #
 # Output is always plain copies (never symlinks) with LF line endings.
 
@@ -58,7 +61,7 @@ gen() {
 }
 
 echo "==> Copying skills into agent surfaces"
-for surface in .claude .gemini .github .agent; do
+for surface in .claude .gemini .github .agent .agents .codex .devin; do
   mkdir -p "$surface/skills"
   for dir in skills/*/; do
     name=$(basename "$dir")

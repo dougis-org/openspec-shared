@@ -2,20 +2,23 @@ schema: sdd-with-feedback-loop
 
 context: All paths are project-root-relative.
 
+# Rules here constrain the ARTIFACT. Process mechanics (how to implement, review,
+# open the PR, drive it to merge, archive) live in the skills and are not repeated
+# here — one rule, one home.
+
 rules:
   proposal:
-    - "Use the template's sections as-is; fill every one. \"Out of Scope\" is the non-goals list; \"Why\" carries current vs desired behavior, constraints, assumptions and edge cases. Call out gaps and assumptions."
+    - "Use the template's sections as-is and fill every one. \"Out of Scope\" is the non-goals list; \"Why\" carries current vs desired behavior, constraints, assumptions and edge cases. Call out gaps and assumptions."
     - 'Open Questions must be concrete; if none, state that no unresolved ambiguity exists.'
-    - "Proposal must be reviewed and explicitly approved by a human before design, specs, tasks, or apply proceed — UNLESS the change was started with the explore workflow, every open question raised in that session was resolved, and the user then explicitly instructs the agent to proceed with the proposal artifact. That instruction counts as approval: continue through design, specs, and tasks without another approval pause. This exception does not apply to apply."
+    - "Approval gate: the proposal needs human approval before design, specs, tasks or apply (see the openspec-propose skill)."
 
   design:
     - 'Sections come from the template; write "see proposal" for goals, non-goals, risks or questions it already covers.'
     - "Every major proposal element maps to a decision; each decision names the proposal element it addresses and its functional and non-functional requirements with testability notes."
 
   specs:
-    - "Scenarios are measurable Given/When/Then (or WHEN/THEN); include non-functional criteria only for affected categories."
-    - "Non-functional requirements MUST NOT duplicate functional ones. When a functional scenario already covers an access-control, error-handling, or behavioral case, cross-reference it ('See functional scenario: <name>') instead of repeating it; add a non-functional requirement only for a genuinely new property (latency budget, audit log, token not leaked in an error body, etc.)."
+    - "Scenarios are measurable Given/When/Then (or WHEN/THEN)."
+    - "Non-functional requirements MUST NOT duplicate functional ones: cross-reference the functional scenario ('See functional scenario: <name>') and add a non-functional requirement only for a genuinely new property (latency budget, audit log, token not leaked in an error body)."
 
   tasks:
-    - "Definition of done: the PR is merged with every required CI check passing, including whatever quality gates the repo defines. Never waive, lower, skip, or disable a check to get green; if a gate looks wrong, pause and ask the user. The change as a whole is done only after archive and cleanup finish."
-    - "Open the PR with `Closes #N` for each linked issue, then drive it with the pr-reviewer skill (auto-merge only when clean; at most two fix iterations, then escalate)."
+    - "Definition of done: the PR is merged with every required CI check passing. Never waive, lower, skip or disable a check to get green; if a gate looks wrong, pause and ask the user. The change as a whole is done only after archive and cleanup finish."

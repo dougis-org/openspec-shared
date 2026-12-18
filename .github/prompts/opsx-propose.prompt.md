@@ -6,8 +6,6 @@ description: "Propose a new change - create it and generate all artifacts in one
 
 Propose a new change and generate all artifacts in one step: `proposal.md` (what/why), `design.md` (how), `specs/**/*.md` (behavior scenarios), `tasks.md` (steps), `tests.md` (test cases). When ready to implement, run `/opsx:apply`.
 
-All work on the change happens in its dedicated git worktree, never the primary checkout, so agents can work on different changes from one clone in parallel.
-
 ## Input
 
 A kebab-case change name or a description of what to build, or a GitHub issue reference (bare number, `#N`, issue URL, or `OWNER/REPO#N`) whose issue is fetched and used as the basis.
@@ -44,20 +42,26 @@ A kebab-case change name or a description of what to build, or a GitHub issue re
 
    Track progress with the todo tool. For each `ready` artifact:
 
-   - `openspec instructions <artifact-id> --change "<name>" --json`; use `context`, `rules`, `template`, `instruction`, `outputPath`, `dependencies`.
+   - Fetch its instructions, keeping only what you need (if `jq` is missing, read the same fields from the raw JSON):
+
+     ```bash
+     openspec instructions <artifact-id> --change "<name>" --json | jq '{instruction, rules, template, context, outputPath}'
+     ```
+
+     Ignore the rest of the payload — the build order comes from step 5, not from `dependencies`.
    - Read only dependency artifacts that are not already in your context (do not re-read files you just wrote).
-   - Write the file from `template`. Treat `context` and `rules` as constraints; never copy them into the file.
+   - Write the file to `outputPath` (relative to `openspec/changes/<name>/`; for specs, one file per capability at `specs/<capability-path>/spec.md`). Use `template` as the structure, `instruction` and `rules` as constraints; never copy them into the file.
    - Verify the file exists, and show `Created <artifact-id>`.
 
    Continue until every artifact the status listed is done; that is the apply-ready state. For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
 
 ## Output
 
-Summarize: change name and location, worktree `.worktrees/<name>`, artifacts created, `All artifacts created. Ready for implementation.`, and `Ready for implementation from .worktrees/<name> — run /opsx:apply or ask me to implement to start working on the tasks.`
+Summarize: change name, worktree `.worktrees/<name>`, artifacts created, and `Ready for implementation from .worktrees/<name> — run /opsx:apply or ask me to implement to start working on the tasks.`
 
 ## Guardrails
 
 - Create every artifact the status lists (if its instruction marks it conditional, decide whether the change needs it); prefer reasonable decisions that keep momentum, and ask only if context is critically unclear.
 - If a change with that name already exists, ask whether to continue it or create a new one.
 - Always create or reuse the dedicated worktree before creating the change directory; never work in the primary checkout.
-- If this change arrived from an explore session that resolved every open question and the user explicitly said to proceed with the proposal, continue through design, specs, and tasks without a separate approval pause. Otherwise the proposal needs explicit human approval before design/specs/tasks/apply.
+- **Approval gate:** the proposal needs explicit human approval before design, specs, tasks or apply proceed — UNLESS the change was started with explore, every open question raised there was resolved, and the user then explicitly says to proceed with the proposal. That instruction counts as approval: continue through design, specs and tasks with no further approval pause. This exception does not apply to apply.

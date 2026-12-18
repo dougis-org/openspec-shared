@@ -29,7 +29,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 3. **Enter the change's worktree**
 
-   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise create it as in propose step 3 (or `git worktree add .worktrees/<name> <name>` if the branch already exists on remote). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
+   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise create it as the propose skill does (`git worktree add .worktrees/<name> <name>` if the branch already exists on remote). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
 
 4. **Preflight**
 
@@ -52,7 +52,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 7. **Local validation (CI-equivalent)**
 
-   Run the repo's own equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Find commands and thresholds in the README / CLAUDE.md / AGENTS.md / CI config. If every changed file is `.md`, build only is required. All must pass before any push. Never lower thresholds or skip/disable checks to get green; if a gate looks wrong, pause and ask the user.
+   Run the repo's own equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Find commands and thresholds in the README / CLAUDE.md / AGENTS.md / CI config. If every changed file is `.md`, build only is required. All must pass before any push.
 
 8. **Pre-commit review** *(before every commit)*
 
@@ -67,17 +67,17 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 10. **PR triage loop**
 
-    Drive the PR to merge by invoking the `pr-reviewer` skill: it owns the event-driven loop (parallel `review-pr` sub-agent and `gh pr checks --required --watch --fail-fast`, thread/check gathering, the two-iteration cap, auto-merge, and the watch-until-`MERGED` sequence). Before each push it makes, run local validation (step 7) and the incremental pre-commit review (step 8). Do not restate or hand-sync the loop here; `pr-reviewer` is its single home.
+    Drive the PR to merge by invoking the `pr-reviewer` skill — it owns the event-driven loop (review pass, required checks, threads, auto-merge, watch-until-`MERGED`). Before each push it makes, run local validation (step 7) and the incremental pre-commit review (step 8).
 
 11. **Finish**
 
-    Apply is complete only when the PR is **merged with every required check passing** (the repo's CI definition of done, from the tasks rule). Tell the user and run `/opsx:archive` (spec sync, single-commit archive via doc-branch PR, worktree removal, branch prune). Do not archive or push to the default branch from this skill.
+    Apply is complete only when the PR is **merged with every required check passing** — the repo's CI definition of done. Tell the user, then run `/opsx:archive`; that skill owns the archive. Do not archive or push to the default branch from this skill.
 
 ## Guardrails
 
 - Never skip the pre-commit review or local CI-equivalent validation; never force-merge or use `--admin`.
 - Keep changes minimal and scoped to each task; update checkboxes immediately.
-- A failing required check is never someone else's problem: fix it, or pause and ask if the gate itself looks wrong.
+- A failing required check is never someone else's problem: fix it in code — never waive, lower, skip or disable it — or pause and ask if the gate itself looks wrong.
 - The change as a whole is done only after the archive stage completes.
 
 ## Output

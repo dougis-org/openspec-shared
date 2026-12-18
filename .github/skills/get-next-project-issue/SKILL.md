@@ -96,12 +96,10 @@ Compare **every** status-related element in the docs with Step 4–5 reality, no
 git checkout -b doc/status-update-<project-folder>-$(date +%Y-%m-%d)
 ```
 
-Never edit on `main`. Then update only status-related content:
+Never edit on `main`. Then update only the status-related elements listed in step 6, using this marker vocabulary:
 
 - **README.md:** the `> Status:` line (today's date, short in-progress summary); a **Status** column in the phase roadmap table (✅ `**Complete**`, 🔄 `**N/M done**`, 🟡 `Not started`, 🚧 `**In progress**`); every issue number a clickable GitHub link; in the wave/build-order table, strike through completed waves with `~~text~~` and update notes on what is done and unblocked next.
 - **Per-phase docs:** append `✅ COMPLETE` to the phase title when the epic and all sub-issues are closed (`(partially complete)` / `(in progress)` otherwise); prefix each sub-issue heading with ✅ (append `— CLOSED`), 🚧 (append `— IN PROGRESS`), or 🟡 (append `— OPEN`); annotate **Depends on:** lines with what is now met (e.g. "✅ Phase 1 complete"); show `— CLOSED ✅` or `— OPEN` on the epic tracking blockquote with a **Status:** summary line.
-
-Do not alter design content, diagrams, acceptance criteria, or any non-status wording.
 
 ### Step 8 — Commit and open the doc PR
 
@@ -153,8 +151,8 @@ If nothing is unblocked, present the **bottleneck issue**: the one whose complet
 
 ## Guardrails
 
-- Touch only doc files; never commit code. Never rewrite design content; only status markers and links.
-- Confirm the doc branch exists before editing; never edit on `main`.
+- Touch only doc files; never commit code, and never rewrite design content, diagrams, acceptance criteria or any non-status wording.
+- Never edit on `main`.
 - Do not auto-merge a PR with failing code checks; report and let the user decide.
 - Respect in-flight work: do not recommend an issue already assigned or with an open PR unless it is the only unblocked option.
 - Use exactly four status emoji: ✅ all sub-issues CLOSED; 🔄 mix of CLOSED and OPEN, no open PR; 🚧 an open PR exists; 🟡 all OPEN, no PR.

@@ -33,9 +33,11 @@ This shared repo provides assets for the following agents out of the box:
 | `.gemini/` | Google Gemini | `skills/`, `commands/` |
 | `.github/` | GitHub Copilot / VS Code Copilot | `skills/`, `prompts/` |
 | `.agent/` | Antigravity CLI | `skills/`, `workflows/` |
+| `.devin/` | Devin CLI | `skills/` |
 
 > **Note:** `.agent/` and `.agents/` are the Antigravity CLI/IDE surfaces; both are wired by
 > `bootstrap.sh` alongside the primary `.codex`/`.claude`/`.gemini`/`.github` surfaces.
+> `.agents/`, `.codex/` and `.devin/` receive skills only — no command wrappers.
 
 ---
 
@@ -70,7 +72,7 @@ sh .github/openspec-shared/bootstrap.sh
 The script:
 - initializes or updates the submodule
 - creates the required directories
-- copies assets for all supported agent surfaces (`.codex/`, `.claude/`, `.gemini/`, `.github/`)
+- copies assets for all supported agent surfaces (`.codex/`, `.agents/`, `.claude/`, `.gemini/`, `.github/`, `.agent/`, `.devin/`)
 - copies `openspec/schemas`, `openspec/config.yaml`, and `scripts/init-change.sh`
 
 Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule — existing files, directories, and symlinks at managed paths are replaced.
@@ -81,7 +83,7 @@ Copies do not update automatically. After bumping the submodule, re-run bootstra
 
 ```sh
 git add .gitmodules .github/openspec-shared \
-    .codex .claude .gemini .agents .agent .github/skills .github/prompts \
+    .codex .agents .claude .gemini .agent .devin .github/skills .github/prompts \
     openspec/schemas openspec/config.yaml scripts/init-change.sh
 git commit -m "chore: add openspec-shared submodule and bootstrap assets"
 git push
@@ -122,15 +124,14 @@ sh scripts/init-change.sh add-dark-mode
 npm run opsx:init-change -- add-dark-mode
 ```
 
-This creates the change's worktree and branch, then runs `openspec new change <change-name>`.
-Artifacts are not pre-copied: generate each one from the schema with
-`openspec instructions <artifact> --change <change-name>`, which returns the template,
-instruction and rules for that step.
+This creates the change's worktree (`.worktrees/<change-name>`) on branch `opsx/<change-name>`,
+then runs `openspec new change <change-name>`. Artifacts are not pre-copied: generate each one
+from the schema with `openspec instructions <artifact> --change <change-name> --json`, which
+returns the template, instruction and rules for that step.
 
-Before starting implementation for that change, check out the repository's default branch
-and pull the latest remote state so the feature branch starts from current history. The
-expected sequence is `git checkout <default-branch>`, `git pull --ff-only`, then create
-the feature branch.
+The propose skill creates the worktree the same way but from the current remote default branch
+(`git worktree add .worktrees/<name> -b <name> origin/<default-branch>`, then pushes it), so the
+feature branch starts from current history.
 
 The shared workflow expects local cleanup after merge and archive: archive the completed
 change under `openspec/changes/archive/`, then prune merged local branches and stale
@@ -211,3 +212,5 @@ sh .github/openspec-shared/bootstrap.sh
 | `openspec-apply-change` | Implement tasks from an approved change |
 | `openspec-review-code` | Pre-commit code review for duplication, complexity, and quality (spawned as sub-agent) |
 | `openspec-archive-change` | Finalize and archive a completed change |
+| `pr-reviewer` | Drive an open PR to merge (build/tests, review findings, comments, checks) |
+| `get-next-project-issue` | Find the next unblocked GitHub issue and sync the project docs |

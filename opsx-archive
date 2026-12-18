@@ -35,7 +35,13 @@ HC_ARGS=(run)
 if [[ "$NO_STOP" == "true" ]]; then
     HC_ARGS+=(--bg --name "opsx-archive-$$")
 fi
-HC_ARGS+=(hc-archive --model "claude-3-haiku-20240307" "$PROMPT")
+# The archive phase is mechanical: a cheap model is enough. HC_ARCHIVE_MODEL pins one;
+# unset, the hc-archive template picks its own default.
+if [[ -n "${HC_ARCHIVE_MODEL:-}" ]]; then
+    HC_ARGS+=(hc-archive --model "$HC_ARCHIVE_MODEL" "$PROMPT")
+else
+    HC_ARGS+=(hc-archive "$PROMPT")
+fi
 
 if ! hc "${HC_ARGS[@]}"; then
     echo "Error: Archive phase failed"

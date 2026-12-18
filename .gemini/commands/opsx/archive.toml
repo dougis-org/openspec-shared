@@ -52,7 +52,7 @@ Optional change name. If omitted, infer from context; if vague or ambiguous you 
 
 ## Guardrails
 
-- Archive only when the PR is merged, required CI passed, and comments are resolved.
+- Never archive an unmerged change or one with open review threads; step 2's gates come first.
 - Ask only when there is a real decision: change selection, incomplete artifacts, sync conflicts.
 - The archive move is always one atomic commit, and publishing is always via a doc PR.
 '''

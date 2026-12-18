@@ -10,8 +10,6 @@ The system SHALL <expected behavior>.
 - **When** <action>
 - **Then** <observable and measurable result>
 
-<!-- Non-functional requirements (performance, security, reliability) also go here, only for affected categories, as their own ### Requirement: blocks. Cross-reference a functional scenario instead of repeating it. -->
-
 ## MODIFIED Requirements
 
 ### Requirement: <existing name>
