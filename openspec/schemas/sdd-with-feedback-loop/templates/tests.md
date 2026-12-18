@@ -1,8 +1,3 @@
----
-name: tests
-description: Tests for the change
----
-
 # Tests
 
 Strict TDD per task: failing test first, minimal code to pass, refactor.

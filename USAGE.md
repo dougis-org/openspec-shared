@@ -1,32 +1,42 @@
 # OpenSpec Spec-Driven Development Workflow Guide
 
-This document outlines the standard Spec-Driven Development (SDD) workflow using the custom **`sdd-with-feedback-loop`** schema. 
+How the `sdd-with-feedback-loop` schema carries a change from idea to archived spec.
 
-This workflow provides a strict, feedback-driven pipeline designed to establish a **Single Source of Truth** for planning, design, specs, tasks, implementation, and quality assurance. It is built to be easily understood by human developers while providing explicit, machine-readable rules and commands that AI coding agents can execute autonomously.
+**Process lives in the skills.** `skills/` is the single source of truth for *how* each phase
+runs; this guide covers *what* each phase produces and why. When the two disagree, the skill wins.
+
+| Phase | Command | Skill (source of truth) | Produces |
+| --- | --- | --- | --- |
+| 1. Explore | `/opsx:explore` | `openspec-explore` | problem framing, open questions, ASCII diagrams |
+| 2. Propose | `/opsx:propose` | `openspec-propose` | `proposal.md`, `design.md`, `specs/**/*.md`, `tasks.md`, `tests.md` |
+| 3. Apply | `/opsx:apply` | `openspec-apply-change` (with `openspec-review-code`, `pr-reviewer`) | merged PR, green checks |
+| 4. Archive | `/opsx:archive` | `openspec-archive-change` | synced specs, archived change, pruned branches |
 
 ---
 
-## High-Level Workflow Overview
+## Workflow Overview
 
-The lifecycle of a code change progresses through four phases. The flow is iterative: feedback from local pre-commit reviews, validation failures, or PR reviews will loop execution back to earlier phases as needed to maintain high quality.
+The lifecycle is a strict, feedback-driven pipeline: one source of truth for planning, design,
+specs, tasks, implementation and QA. Feedback from local pre-commit reviews, validation failures
+or PR reviews loops execution back to earlier phases.
 
 ```mermaid
 flowchart TD
     %% Define styles
     classDef phase fill:#ebf5ff,stroke:#1e40af,stroke-width:2px;
     classDef tool fill:#f3f4f6,stroke:#4b5563,stroke-width:1px,stroke-dasharray: 5 5;
-    
+
     A[Start: Idea or Problem] --> B[Phase 1: Explore]
     B -->|/opsx-explore| C[Thinking & Discovery]
     C -->|No Code! ASCII, Spikes, Architecture| D{Crystallized?}
     D -->|No| C
     D -->|Yes| E[Phase 2: Propose]
-    
+
     E -->|/opsx-propose| F[Scaffold Change]
     F --> G[Generate 5 Artifacts in Dependency Order]
     G --> H[proposal.md ➔ design.md ➔ specs.md ➔ tasks.md ➔ tests.md]
     H --> I[Phase 3: Apply / Implement]
-    
+
     I -->|/opsx-apply| J[Preparation: Git Sync & Push Feature Branch]
     J --> K[Execution: BDD/TDD Loop]
     K --> L[Quality Gate: Pre-Commit Sub-Agent Review]
@@ -34,12 +44,12 @@ flowchart TD
     M -->|Yes| N[Address Complexity/Duplication/Quality]
     N --> K
     M -->|No| O[Commit & Validate Locally]
-    
+
     O --> P[Local CI-equivalent validation]
     P -->|Tests, Build, Lint, Security, Coverage| Q{All pass?}
     Q -->|No| K
     Q -->|Yes| R[PR & Autonomous Loop]
-    
+
     R --> S[Push & Open PR]
     S --> T[Enable Auto-Merge immediately]
     T --> U[Autonomous Polling Loops: Comments & CI Checks]
@@ -47,7 +57,7 @@ flowchart TD
     V -->|Yes| W[Address ➔ Validate Locally ➔ Push ➔ Re-poll]
     W --> U
     V -->|No / Merged| X[Phase 4: Post-Merge & Archive]
-    
+
     X -->|/opsx-archive| Y[Sync Spec Deltas ➔ Archive Directory]
     Y --> Z[Doc Branch & Doc PR with Auto-Merge]
     Z --> AA[Local Cleanup: Fetch & Prune Branches]
@@ -59,29 +69,22 @@ flowchart TD
 
 ---
 
-## Detailed Phase Guide
+## Phase 1: Explore
 
-### Phase 1: Explore (`/opsx-explore`)
-
-**Stance**: Curious, open-threaded, visual, patient, and grounded. 
-**Objective**: Understand the problem space, mapping integration points in the codebase, researching choices, and listing risks and unknowns.
+Curious, open-threaded and grounded: understand the problem space, map integration points, list
+risks and unknowns. ASCII diagrams are the visual tool of choice.
 
 > [!WARNING]
-> **Explore mode is strictly for thinking, not implementing.** Under no circumstances should application code be written or modified in this phase. The only files that may be created are conceptual notes or ASCII architecture diagrams.
+> **Explore mode is for thinking, not implementing.** No application code is written or modified.
+> The only files that may be created are conceptual notes or ASCII architecture diagrams.
 
-*   **Action**: Use `/opsx-explore` followed by a vague idea, specific problem, or target capability.
-*   **Codebase Inspection**: Check for active context using:
-    ```bash
-    openspec list --json
-    ```
-*   **Visualizing**: Leverage ASCII diagrams to map dependencies, state transitions, or database layouts.
-*   **Transition**: When the shape of the change crystallizes, transition to the proposal phase.
+Transition to the proposal phase once the shape of the change crystallizes. See
+`skills/openspec-explore/SKILL.md`.
 
----
+## Phase 2: Propose
 
-### Phase 2: Propose (`/opsx-propose`)
-
-**Objective**: Generate the 5 core implementation artifacts in strict dependency order, ensuring that all architectural details, edge cases, BDD acceptance scenarios, and testing plans are locked in before writing code.
+Generate the five artifacts in strict dependency order so that every architectural detail, edge
+case, BDD acceptance scenario and test plan is locked in before code is written.
 
 ```mermaid
 flowchart LR
@@ -89,7 +92,7 @@ flowchart LR
     B --> C[specs/**/*.md]
     C --> D[tasks.md]
     D --> E[tests.md]
-    
+
     style A fill:#fef3c7,stroke:#d97706
     style B fill:#fef3c7,stroke:#d97706
     style C fill:#fef3c7,stroke:#d97706
@@ -97,160 +100,91 @@ flowchart LR
     style E fill:#fef3c7,stroke:#d97706
 ```
 
-#### Step-by-Step Generation Flow
+Each artifact is generated from the schema, never hand-written from memory:
 
-1.  **Create the change's dedicated worktree, then initialize the change**:
-    ```bash
-    git fetch origin
-    git worktree add ".worktrees/<change-name>" -b "<change-name>" "origin/<default-branch>"
-    git push -u origin "<change-name>"
-    cd ".worktrees/<change-name>"
-    openspec new change "<change-name>"
-    ```
-    This scaffolds the directory `openspec/changes/<change-name>/` with `.openspec.yaml`. Every artifact and, later, every implementation change for this change lives inside `.worktrees/<change-name>` — never in the primary checkout. This lets multiple agents propose and implement different changes from the same repo clone at the same time. Reuse the worktree instead of recreating it if one already exists (e.g. started during an explore session).
+```bash
+openspec status --change "<change-name>"            # build order
+openspec instructions <artifact> --change "<change-name>" --json
+```
 
-2.  **Generate Core Artifacts**:
-    Run `openspec status --change "<change-name>"` to read the build order, and iteratively create the following files under `openspec/changes/<change-name>/`. Each step's template, instruction and rules come from `openspec instructions <artifact> --change "<change-name>" --json`; nothing is pre-copied.
+The returned payload carries the `template`, the `instruction`, the `rules` (from
+`openspec/config.yaml`) and the `context`. Those are **constraints for the author**, not text to
+copy — a generated artifact never keeps template boilerplate.
 
-    *   **`proposal.md`**: Outlines *why* the change is needed (with current vs desired behavior, constraints, assumptions, edge cases), in-scope and out-of-scope (non-goals) boundaries, what changes, risks, and open questions.
-        *   *Change Control Note*: Include a statement that if the scope changes during implementation, all artifacts must be updated and re-approved before proceeding.
-        *   *Approval*: Normally the proposal requires explicit human approval before design/specs/tasks proceed. The exception: if the change started with explore mode, every open question raised there was resolved, and the user then explicitly says to proceed with the proposal, that instruction counts as approval — continue straight through design, specs, and tasks without an extra pause.
-        *   *Task Assignment*: If this is issue-driven, assign the issue to the current owner.
-    *   **`design.md`** (Requires `proposal`): Technical design mapping the proposal to implementation decisions. Includes architectural touchpoints, goal/non-goal mappings, architectural decisions (ADRs), functional & non-functional requirement mappings, rollback plans, and an operational blocking policy.
-    *   **`specs/**/*.md`** (Requires `proposal`, `design`): Capability specifications detailing exact behavior changes.
-        *   Use `ADDED`, `MODIFIED`, `REMOVED`, and `RENAMED` sections.
-        *   Document acceptance criteria strictly using BDD scenarios (**Given / When / Then**).
-        *   Non-functional requirements are ordinary `### Requirement:` blocks under the delta section they belong to, only for affected categories.
-    *   **`tasks.md`** (Requires `specs`): The complete, sequential checklist of activities. Must cover: Preparation, Preflight, Execution, Pre-Commit Code Review, Validation, PR and Merge, Post-Merge. It also holds requirement → scenario → task traceability.
-    *   **`tests.md`** (Requires `tasks`): Strict test-driven cases mapped directly to tasks in `tasks.md` and acceptance scenarios in `specs/**/*.md`.
+Two gates live in this phase:
+
+- **Approval.** The proposal needs explicit human approval before design, specs, tasks or apply
+  proceed. The one exception — an explore session where every open question was resolved and the
+  user then says to proceed — is defined in `skills/openspec-propose/SKILL.md`.
+- **Scope control.** If scope changes after approval, `proposal.md`, `design.md`, `specs/**/*.md`
+  and `tasks.md` are updated before implementation continues.
+
+See `skills/openspec-propose/SKILL.md`.
+
+## Phase 3: Apply
+
+Implement `tasks.md` with BDD/TDD, then drive the PR to merge. The mechanics — worktree isolation,
+issue lifecycle, pre-commit review, validation, PR triage — are owned by
+`skills/openspec-apply-change/SKILL.md`; the PR loop itself by `skills/pr-reviewer/SKILL.md`.
+
+In outline:
+
+1. Work in `.worktrees/<change-name>`, never the primary checkout.
+2. Per task: failing test first → minimal code → refactor → tick the checkbox.
+3. Before every commit: `openspec-review-code` in a sub-agent; apply the clearly-correct findings.
+4. Run the repo's CI-equivalent checks (tests, build, lint/static analysis, security, coverage);
+   all must pass before any push.
+5. Open the PR with `Closes #N` for every linked issue, then let `pr-reviewer` drive it to merge.
 
 > [!IMPORTANT]
-> When generating artifacts, `context` and `rules` provided by the schema are **constraints for the author (or agent)**, not contents to copy-paste. Never leave raw template instructions or boilerplate markers inside the generated markdown documents.
+> Apply is complete only when the PR is merged with every required check passing. A failing
+> required check is fixed in code — never waived, lowered, skipped or disabled. The change as a
+> whole is done only after the archive stage completes.
+
+## Phase 4: Archive
+
+Owned by `skills/openspec-archive-change/SKILL.md`:
+
+1. Verify the PR is merged, CI passed and comments are resolved; finalize `tasks.md`.
+2. Sync approved delta specs into `openspec/specs/`, fixing relative links to the archive location.
+3. Move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` in a **single commit**.
+4. Publish through a `doc/archive-YYYY-MM-DD-<name>` branch and PR with auto-merge — never push
+   directly to the default branch.
+5. From the primary checkout: `git worktree remove .worktrees/<name>`, `git fetch --prune`,
+   `git branch -d <feature-branch> doc/archive-YYYY-MM-DD-<name>`.
 
 ---
 
-### Phase 3: Apply (`/opsx-apply`)
+## Artifacts
 
-**Objective**: Implement `tasks.md` with BDD/TDD, then drive the PR to merge. The process is defined once, in `skills/openspec-apply-change/SKILL.md`; this guide summarizes it.
+| Artifact | Purpose | Rules live in |
+| --- | --- | --- |
+| `proposal.md` | why, scope, risks, open questions, change control | `openspec/config.yaml` → `rules.proposal` |
+| `design.md` | decisions mapped to proposal elements, rollback, blocking policy | `openspec/config.yaml` → `rules.design` |
+| `specs/**/*.md` | delta specs with Given/When/Then scenarios | `openspec/config.yaml` → `rules.specs` |
+| `tasks.md` | one checkbox per task, verification, traceability | `openspec/config.yaml` → `rules.tasks` |
+| `tests.md` | one test case per behavior, mapped to task and scenario | the schema instruction for `tests` |
 
-1.  **Worktree**: all work happens in `.worktrees/<name>` (never the primary checkout); confirm the branch is pushed. Verify the `pr-review-toolkit:review-pr` plugin is available.
-2.  **Issue lifecycle**: if issue-driven, label `in-progress` and move the project item (warn and skip if unavailable).
-3.  **Execution (per task)**: failing test first (add the case to `tests.md`) → minimal code to pass → refactor → check off the task. Apply reads `tasks`, `tests` and `specs` by default, and `proposal`/`design` only when needed.
-4.  **Local validation**: run the repo's CI-equivalent checks (tests, build, lint/static analysis, security checks, coverage). Commands and thresholds come from the repo's README / CLAUDE.md / AGENTS.md and CI config; this workflow names no tools. Docs-only changes need the build only. All must pass before any push.
-5.  **Pre-commit review**: before every commit, a sub-agent runs `openspec-review-code`; the primary agent silently applies all clearly-correct findings. The first review covers the whole branch, later ones only changes since the last reviewed commit.
-6.  **PR**: push, open the PR with `Closes #N` for linked issues, mark the issue `in-review`.
-7.  **Triage loop**: run the `pr-reviewer` skill (event-driven `gh pr checks --watch`, at most two fix iterations, auto-merge only when clean, then watch until `MERGED`). The skill is the single home for the loop.
+Templates and per-artifact instructions live in
+`openspec/schemas/sdd-with-feedback-loop/`.
 
-> [!IMPORTANT]
-> **Apply is complete only when the PR is merged with every required check passing.** Fix failures in code; the fix-not-waive rule is the openspec tasks rule. The change as a whole is done only after the archive stage.
+## Agent Rules
 
----
+- **Phase discipline**: no application code during Explore or Propose.
+- **No placeholders**: artifacts are fully fleshed out, never `TODO` text.
+- **Traceability**: `tasks.md` carries requirement → scenario → task; `tests.md` cases map to tasks
+  and scenarios.
+- **Process lives in the skills**: reference them from artifacts; do not restate them.
 
-### Phase 4: Post-Merge & Archive (`/opsx-archive`)
+## Command Reference
 
-Defined in `skills/openspec-archive-change/SKILL.md`:
+| Command | Arguments | Effect |
+| --- | --- | --- |
+| `/opsx:explore` | `<idea or problem>`, `--no-stop` | explore phase as a background sub-agent |
+| `/opsx:propose` | `<change-name>`, `--no-stop` | scaffold the change and generate all artifacts |
+| `/opsx:apply` | `<change-name>`, `--no-stop` | implement the tasks and drive the PR to merge |
+| `/opsx:archive` | `<change-name>`, `--no-stop` | sync specs, archive, clean up |
+| `/opsx:deliver` | `<request>`, `--no-stop` | run all four phases in sequence |
 
-1.  Verify the PR is merged, CI passed, and comments are resolved; finalize `tasks.md`.
-2.  Sync approved delta specs into `openspec/specs/` and fix relative links to the archive location.
-3.  Move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` in a **single commit** (stage the new path and the deletion together).
-4.  Publish through a `doc/archive-YYYY-MM-DD-<name>` branch and PR with auto-merge; never push directly to the default branch. Monitor it like the implementation PR.
-5.  From the primary checkout: `git worktree remove .worktrees/<name>`, `git fetch --prune`, `git branch -d <feature-branch> doc/archive-YYYY-MM-DD-<name>`.
-
----
-
-## Agent Instructions
-
-*   **Phase discipline**: no application code during Explore or Propose.
-*   **No placeholders**: artifacts are fully fleshed out, never `TODO` text.
-*   **Traceability**: `tasks.md` carries requirement → scenario → task; `tests.md` cases map to tasks and scenarios.
-*   **Process lives in the skills**: reference them from artifacts; do not restate them.
-
----
-
-## OpsX Command Suite
-
-The opsX command suite provides a simplified interface to run OpenSpec phases using the `hc` (human-in-command) tool. Each command uses `hc run` syntax with template names instead of the old `--name --prompt` format.
-
-### Commands
-
-#### `/opsx-explore`
-Starts the explore phase with a vague idea, problem, or target capability.
-
-**Usage:**
-```bash
-/opsx-explore <idea or problem description> [--no-stop]
-```
-
-**Options:**
-- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
-
-**Example:**
-```bash
-/opsx-explore "Add real-time collaboration to the editor"
-```
-
-#### `/opsx-propose`
-Starts the propose phase to generate the 5 core artifacts in dependency order.
-
-**Usage:**
-```bash
-/opsx-propose <change-name> [--no-stop]
-```
-
-**Options:**
-- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
-
-**Example:**
-```bash
-/opsx-propose "real-time-collaboration"
-```
-
-#### `/opsx-apply`
-Starts the apply phase to implement tasks, commit changes, and open PR.
-
-**Usage:**
-```bash
-/opsx-apply <change-name> [--no-stop]
-```
-
-**Options:**
-- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
-
-**Example:**
-```bash
-/opsx-apply "real-time-collaboration"
-```
-
-#### `/opsx-archive`
-Starts the archive phase to sync specs, archive the change, and prune resources.
-
-**Usage:**
-```bash
-/opsx-archive <change-name> [--no-stop]
-```
-
-**Options:**
-- `--no-stop`: Runs the sub-agent in background mode. Use `hc ls` to monitor progress.
-
-**Example:**
-```bash
-/opsx-archive "real-time-collaboration"
-```
-
-### Background Mode
-
-The `--no-stop` flag allows opsX commands to run sub-agents in background mode, enabling continuous monitoring and preventing early termination during long-running operations like PR monitoring in the archive phase.
-
-**Monitoring background tasks:**
-```bash
-hc ls
-```
-
-**Stopping background tasks:**
-```bash
-hc stop <sub-agent-name>
-```
-
----
-
-## Agent Instructions
+`--no-stop` runs the phase in the background; monitor it with `hc ls` and stop it with
+`hc stop <name>`. See [`README-opsx.md`](README-opsx.md) for the command suite.

@@ -1,15 +1,17 @@
-<!-- verity-memory:start -->
-# CLAUDE.md — Project Guide
+# CLAUDE.md — openspec-shared
 
-Version: 1.0 · Last updated: 2026-12-15
+You are a coding assistant in `openspec-shared`, the shared source of truth for dougis-org's spec-driven workflow (skills, OpenSpec schema/config, bootstrap tooling — not application code).
+Version: 1.0 · Last updated: 2026-12-18
 
-You are a coding assistant working in the openspec-shared repository. Follow this guide and the
-user's instructions; if they conflict, ask the user before acting.
 ## Tools
-- `Read`, `Edit`, `Write`: inspect and modify repository files.
-- `Glob`, `Grep`: find paths and search file contents.
-- `Bash`: run builds, tests, git, `sync-surfaces.sh`, `hc`, and `verity` commands.
-- `hc`: run/monitor background agents and processes; `verity`: manage quality gates and reflections.
+- `Read`, `Edit`, `Write`: inspect and modify files. `Glob`, `Grep`: find paths and contents.
+- `Bash`: `git`, `sh sync-surfaces.sh`, `sh bootstrap.sh`, `openspec`, `hc`, `verity`. `hc` runs/monitors background agents; `verity` runs quality gates and reflections.
+
+## Layout, rules and verify
+- `skills/` is the source of truth; `.claude/`, `.gemini/`, `.github/`, `.agent/`, `.agents/`, `.codex/`, `.devin/` are generated copies. Edit `skills/`, run `sh sync-surfaces.sh`, and commit the regenerated surfaces; change copies only when the user explicitly asks.
+- `openspec/config.yaml` holds artifact rules; `openspec/schemas/` the schema and templates; `README.md` covers install/update; the workflow guide is [here for humans](USAGE.md). One rule, one home: do not restate a rule unless needed locally.
+- OpenSpec 2.3.0 reads `openspec/config.yaml` only. Do not waive a Verity finding to pass a gate: fix it, or ask the user. `sh sync-surfaces.sh` regenerates surfaces (a clean tree yields no diff); `openspec validate <change> --strict` validates generated artifacts.
+<!-- verity-memory:start -->
 ## Project Memory
 This project has a knowledge graph at `.verity/memory/`. Before non-trivial work, scan
 `.verity/memory/index.md` for decisions, gotchas, and patterns that may apply. Open specific node

@@ -24,7 +24,7 @@
 
 ## Operational Blocking Policy
 
-- Escalation path and timeout for blocked CI, security, or required reviews (the fix-not-waive rule lives in the openspec tasks rule):
+- Escalation path and timeout for blocked CI, security, or required reviews:
 
 ## Open Questions
 

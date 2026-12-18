@@ -19,8 +19,6 @@
 
 -
 
-## What Changes
-
 ### New Capabilities
 
 - <capability-path> — <durable behavior it covers>
