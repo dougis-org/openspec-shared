@@ -60,7 +60,7 @@ Bytes an agent loads for one change cycle, excluding the change's own artifacts:
 |---|---|---|---|
 | Instruction payloads (full JSON) | 14,353 | 12,480 | −13% |
 | Instruction payloads (as the skill reads them) | 14,353 | 7,889 | **−45%** |
-| Skill bodies (propose + apply + archive + pr-reviewer) | 20,125 | 20,263 | +0.7% (review pass added) |
+| Skill bodies (propose + apply + archive + pr-reviewer) | 20,125 | 20,346 | +1.1% (review pass added) |
 | Artifact templates | 4,010 | 3,027 | −25% |
 | `openspec/config.yaml` | 2,214 | 1,660 | −25% |
 | `USAGE.md` | 12,548 | 8,353 | −33% |
