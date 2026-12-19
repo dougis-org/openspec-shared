@@ -32,7 +32,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 2. **Read context (minimal)**
 
-   Read `tasks.md`, `tests.md`, and every `specs/**/*.md` under the change directory. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous, or to extract `## GitHub Issues`.
+   Read `tasks.md` and `tests.md`. For specs, read only the scenarios the `Traceability` section of `tasks.md` links to the pending tasks (locate each by name with Grep for `#### Scenario: <name>` under `specs/`); read a whole spec file only when a task is ambiguous or traceability is missing. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous, or to extract `## GitHub Issues`.
 
 3. **Enter the change's worktree**
 
