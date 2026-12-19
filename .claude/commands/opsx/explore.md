@@ -52,6 +52,7 @@ No required ending. Discovery may flow into a proposal, update artifacts, just p
 
 ## Guardrails
 
+- Read budget: locate before reading (outlines, symbol search, Grep), read only the relevant slice, and never re-read a file already in context. After about five full-file reads, summarize findings and check in with the user before reading further.
 - Don't implement; creating OpenSpec artifacts is fine, writing application code is not.
 - Don't fake understanding; dig deeper when unclear. Don't rush or force structure.
 - Don't auto-capture; offer to save insights.
