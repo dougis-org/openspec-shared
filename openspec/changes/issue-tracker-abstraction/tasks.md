@@ -35,4 +35,5 @@ Write the failing test first. One checkbox per task, naming its verification and
 
 ## Workflow follow-up
 
+- Verity run `run-20261220160132-fa2cb644` (pre-commit, WARN), dispositions: (1) missing `x-tracker-*` metadata in `.openspec.yaml` is fixed (TOOLS-13, JIRA; the run reviewed the manifest before the keys were added); (2) the "removed-spec delta structurally invalid" notice refers to the main spec `openspec/specs/github-issue-lifecycle/spec.md`, not the delta (the delta format is correct), and task 1 repairs it during apply. Nothing was waived. If the notice persists after task 1, give the user the evidence and use `verity feedback finding` only with their agreement.
 - Confirm the Jira automation and GitHub-for-Jira link move the first issue on branch push, PR open and merge (TOOLS-1 tracks auto-close).
