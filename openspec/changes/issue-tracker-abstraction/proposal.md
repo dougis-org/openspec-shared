@@ -24,7 +24,7 @@ TOOLS-13 (Jira). This change introduces the convention that ties every branch to
 
 - A tracker-neutral `skills/issue-tracker/SKILL.md` (contract: parse a ref, fetch minimal fields, create an issue, assign to me, find the next unblocked issue, branch and PR-title convention, "agents never move status") plus `references/jira.md`, `references/github.md` and `references/linear.md`, loaded by `x-tracker-used`.
 - Tracker configuration in `AGENTS.md` (default provider, site, project), with a template or documented stanza that downstream repos copy.
-- Per-change metadata in `.openspec.yaml`: `x-tracker-used` (`JIRA` | `LINEAR` | `GITHUB`) and `x-tracker-key` (uppercase issue key), written at propose time.
+- Per-change metadata in `.openspec.yaml`: `x-tracker-used` (`JIRA` | `LINEAR` | `GITHUB`), `x-tracker-key` (uppercase issue key) and `x-tracker-site` (tracker location, so a later config edit cannot repoint the change), written idempotently at propose time and, for legacy changes, at archive time.
 - Branch convention `<KEY>/<change-name>`; PR titles prefixed `<KEY>: `; the archive doc-PR branch carries the key. Worktree directory stays `.worktrees/<change-name>`.
 - Update `openspec-propose`, `openspec-explore` and `openspec-apply-change`: delegate issue intake to the tracker skill, create an issue when none is given, remove the agent-driven label/board transitions and `Closes #N` lines.
 - Rewrite `get-next-project-issue` as a read-only "next unblocked issue" query against the tracker; remove the doc-sync branch, doc PR and README status markers.

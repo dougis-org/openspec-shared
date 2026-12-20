@@ -5,7 +5,7 @@ Strict TDD per task: failing test first, minimal code to pass, refactor.
 ## Test Cases
 
 - [ ] T1 (task 1, scenario: all removals): `openspec validate issue-tracker-abstraction --strict` reports no "Archive would refuse" notice for github-issue-lifecycle
-- [x] T2 (task 2, scenario: Metadata written at creation): `.openspec.yaml` has `x-tracker-used: JIRA` and an uppercase `x-tracker-key`, and the branch is `<KEY>/issue-tracker-abstraction`
+- [x] T2 (task 2, scenario: Metadata written at creation): `.openspec.yaml` has `x-tracker-used: JIRA`, an uppercase `x-tracker-key` and `x-tracker-site`, and the branch is `<KEY>/issue-tracker-abstraction`
 - [ ] T3 (task 3, scenario: Next-issue lookup skips descriptions): the Jira reference documents a field-limited fetch that was exercised against TOOLS
 - [ ] T4 (task 4, scenario: Jira change reads only the Jira reference): `SKILL.md` maps `x-tracker-used` values to one reference file each and says to read only that one
 - [ ] T5 (task 4, scenario: Skill reads the default tracker): the contract covers parse, fetch, create, assign, next-unblocked and branch/PR conventions
@@ -23,3 +23,6 @@ Strict TDD per task: failing test first, minimal code to pass, refactor.
 - [ ] T17 (task 11, scenario: Tracker section missing): grep finds no `GitHub Issues`, `Closes #N` or `gh issue` wording in the template, config, schema or docs
 - [ ] T18 (task 11, scenario: Metadata written at creation): `openspec validate --strict` passes on a scratch change filled from the new template
 - [ ] T19 (task 12, scenario: Jira change reads only the Jira reference): after `sh sync-surfaces.sh`, every surface contains `skills/issue-tracker/references/*.md` and no drift is reported
+- [ ] T20 (task 8, scenario: Archive of a legacy change): archive text asks for the key and writes the three `x-tracker-*` keys before naming the doc-PR branch
+- [ ] T21 (task 10, scenario: Re-running leaves existing values unchanged): after two runs each `x-tracker-*` key appears exactly once and a conflicting value is reported, not written
+- [ ] T22 (task 10, scenario: Site stays fixed after configuration changes): the skills resolve the key against `x-tracker-site`, not `AGENTS.md`, when the change records one

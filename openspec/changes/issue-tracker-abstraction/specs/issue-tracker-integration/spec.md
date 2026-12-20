@@ -20,17 +20,32 @@ A repository SHALL declare its default issue tracker in an `## Issue tracker` se
 
 ### Requirement: Each change records its tracker and issue key
 
-Propose and `init-change.sh` SHALL write `x-tracker-used` (JIRA, LINEAR or GITHUB) and `x-tracker-key` (the uppercase issue key) into the change's `.openspec.yaml`.
+Propose and `init-change.sh` SHALL write `x-tracker-used` (JIRA, LINEAR or GITHUB), `x-tracker-key` (the uppercase issue key) and `x-tracker-site` (the tracker location) into the change's `.openspec.yaml`, inserting a missing key and leaving an existing value unchanged.
 
 #### Scenario: Metadata written at creation
 - **Given** a change is started for issue `TOOLS-7` on Jira
 - **When** the change is created
-- **Then** `.openspec.yaml` contains `x-tracker-used: JIRA` and `x-tracker-key: TOOLS-7`
+- **Then** `.openspec.yaml` contains `x-tracker-used: JIRA`, `x-tracker-key: TOOLS-7` and `x-tracker-site: dougis.atlassian.net`
+
+#### Scenario: Re-running leaves existing values unchanged
+- **Given** `.openspec.yaml` already has `x-tracker-key: TOOLS-7`
+- **When** `init-change.sh` or propose runs again with the same change
+- **Then** each `x-tracker-*` key appears exactly once and the existing values are kept; a differing requested value is reported, not written
+
+#### Scenario: Site stays fixed after configuration changes
+- **Given** a change recorded `x-tracker-site: dougis.atlassian.net`
+- **When** `AGENTS.md` later names a different site
+- **Then** the change still resolves its key against the recorded site
 
 #### Scenario: Older change without metadata
 - **Given** a change whose `.openspec.yaml` has no `x-tracker-*` keys
 - **When** apply starts
 - **Then** the skill treats it as having no linked issue and asks the user for one rather than failing
+
+#### Scenario: Archive of a legacy change
+- **Given** a change with no `x-tracker-key` is ready to archive
+- **When** the archive skill needs the doc-PR branch name
+- **Then** it asks the user for the issue key (or to create one), writes `x-tracker-used`, `x-tracker-key` and `x-tracker-site` into `.openspec.yaml`, and only then creates `<KEY>/archive-<change-name>`
 
 ### Requirement: Provider details load only for the active provider
 

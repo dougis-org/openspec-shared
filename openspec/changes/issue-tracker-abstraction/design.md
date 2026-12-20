@@ -21,9 +21,9 @@
 
 ### Decision 2: Provider selection and tracker location
 
-- Chosen: `AGENTS.md` in each repo carries a short `## Issue tracker` stanza (`provider`, `site`, `project`), used for any work outside a change (for example next-issue lookup). A change records `x-tracker-used` and `x-tracker-key` in `.openspec.yaml` at propose time; `x-tracker-used` selects the reference file for that change. Alternatives: only AGENTS.md (cannot represent a change started under another tracker); only per-change metadata (nothing for non-change work). Rationale: AGENTS.md is the repo default, `.openspec.yaml` is a snapshot taken when the change starts.
+- Chosen: `AGENTS.md` in each repo carries a short `## Issue tracker` stanza (`provider`, `site`, `project`), used for any work outside a change (for example next-issue lookup). A change records `x-tracker-used`, `x-tracker-key` and `x-tracker-site` in `.openspec.yaml` at propose time; `x-tracker-used` selects the reference file for that change and `x-tracker-site` pins the tracker location so a later `AGENTS.md` edit cannot repoint an existing change. Alternatives: only AGENTS.md (cannot represent a change started under another tracker); only per-change metadata (nothing for non-change work). Rationale: AGENTS.md is the repo default, `.openspec.yaml` is a snapshot taken when the change starts.
 - Proposal element addressed: tracker configuration in AGENTS.md; per-change metadata.
-- Requirements and testability: functional - values are `JIRA`, `LINEAR` or `GITHUB`; a missing key means "no issue linked" and the skill asks. Verify with `openspec validate` on a change carrying the keys and by reading the skills' missing-key handling.
+- Requirements and testability: functional - values are `JIRA`, `LINEAR` or `GITHUB`; a missing key means "no issue linked" and the skill asks; the archive skill asks for and persists the three keys before it names the doc-PR branch. Verify with `openspec validate` on a change carrying the keys and by reading the skills' missing-key handling.
 
 ### Decision 3: Branch and PR-title convention derived from metadata
 
@@ -45,9 +45,9 @@
 
 ### Decision 6: `init-change.sh` writes the metadata and fixes the base
 
-- Chosen: `init-change.sh <change-name> <TRACKER> <KEY>` (tracker and key required) branches from `origin/<default>`, creates `<KEY>/<change-name>`, runs `openspec new change` only when the change directory is absent, and appends the two `x-` keys. Propose skips creation when the directory exists. Alternatives: leave the script and fix only the skills (A1 to A3 stay open). Rationale: one convention shared by script and skills.
+- Chosen: `init-change.sh <change-name> <TRACKER> <KEY>` (tracker and key required) branches from `origin/<default>`, creates `<KEY>/<change-name>`, runs `openspec new change` only when the change directory is absent, and inserts each missing `x-tracker-*` key and leaves an existing value untouched (a differing requested value is reported, never appended as a duplicate). Propose skips creation when the directory exists. Alternatives: leave the script and fix only the skills (A1 to A3 stay open). Rationale: one convention shared by script and skills.
 - Proposal element addressed: `init-change.sh` in scope.
-- Requirements and testability: functional - re-running the script is idempotent; verify with `sh -n` and a scratch-repo run.
+- Requirements and testability: functional - re-running the script is idempotent; verify with `sh -n` and a scratch-repo run twice, checking each key appears once.
 
 ## Risks / Trade-offs
 
