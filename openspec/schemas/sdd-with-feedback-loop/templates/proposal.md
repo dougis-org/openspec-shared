@@ -1,6 +1,6 @@
-## GitHub Issues
+## Issue
 
-<!-- One per line: `#N` or `owner/repo#N`. Leave blank if not issue-driven. -->
+<!-- Tracker issue key (for example `TOOLS-7`); also recorded as `x-tracker-key` in `.openspec.yaml`. -->
 
 ## Why
 

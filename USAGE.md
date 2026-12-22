@@ -134,7 +134,7 @@ In outline:
 3. Before every commit: `openspec-review-code` in a sub-agent; apply the clearly-correct findings.
 4. Run the repo's CI-equivalent checks (tests, build, lint/static analysis, security, coverage);
    all must pass before any push.
-5. Open the PR with `Closes #N` for every linked issue, then let `pr-reviewer` drive it to merge.
+5. Open the PR with the title `<KEY>: <title>` (the issue key from `.openspec.yaml`), then let `pr-reviewer` drive it to merge.
 
 > [!IMPORTANT]
 > Apply is complete only when the PR is merged with every required check passing. A failing

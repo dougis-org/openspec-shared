@@ -1,19 +1,39 @@
 #!/bin/sh
-# init-change.sh — Initialize a new OpenSpec change in an isolated git worktree.
-# Usage: init-change.sh <change-name>
+# init-change.sh — Initialize an OpenSpec change in an isolated git worktree.
+# Usage: init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]
 #
-# Creates a dedicated worktree at .worktrees/<change-name>/ on branch opsx/<change-name>,
-# then runs `openspec new change` inside it. Artifacts are not pre-copied: the agent
-# fetches each one from the schema with `openspec instructions <artifact> --change <name>`.
+# Creates .worktrees/<change-name>/ on branch <KEY>/<change-name> from origin/<default>,
+# runs `openspec new change` only if the change is absent, and inserts the missing
+# x-tracker-used / x-tracker-key / x-tracker-site lines in its .openspec.yaml. Existing
+# values are kept; a differing requested value is reported, not written. Safe to re-run.
 #
 # Language-agnostic: requires only POSIX sh, git, openspec CLI, and standard UNIX tools.
 
 set -e
 
 CHANGE_NAME="$1"
+TRACKER="$2"
+KEY="$3"
+SITE="$4"
 
-if [ -z "$CHANGE_NAME" ]; then
-  echo "Usage: $0 <change-name>" >&2
+if [ -z "$CHANGE_NAME" ] || [ -z "$TRACKER" ] || [ -z "$KEY" ]; then
+  echo "Usage: $0 <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]" >&2
+  exit 1
+fi
+
+case "$TRACKER" in
+  JIRA|LINEAR|GITHUB) ;;
+  *) echo "Invalid tracker: \"$TRACKER\". Use JIRA, LINEAR or GITHUB." >&2; exit 1 ;;
+esac
+
+case "$SITE" in
+  *[!A-Za-z0-9.-]*|.*|-*)
+    echo "Invalid site. Use a hostname such as example.atlassian.net." >&2
+    exit 1 ;;
+esac
+
+if ! echo "$KEY" | grep -qE '^[A-Z][A-Z0-9]*-[0-9]+$'; then
+  echo "Invalid key: \"$KEY\". Use an uppercase issue key such as TOOLS-7." >&2
   exit 1
 fi
 
@@ -35,7 +55,7 @@ REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
   exit 1
 }
 
-BRANCH_NAME="opsx/$CHANGE_NAME"
+BRANCH_NAME="$KEY/$CHANGE_NAME"
 WORKTREE_PATH="$REPO_ROOT/.worktrees/$CHANGE_NAME"
 
 # ── Worktree setup ──────────────────────────────────────────────────────────
@@ -50,14 +70,37 @@ elif git -C "$REPO_ROOT" branch --list "$BRANCH_NAME" | grep -q "$BRANCH_NAME"; 
 else
   # Fresh start: create branch + worktree
   echo "Creating worktree at $WORKTREE_PATH on branch $BRANCH_NAME"
-  git -C "$REPO_ROOT" worktree add "$WORKTREE_PATH" -b "$BRANCH_NAME"
+  git -C "$REPO_ROOT" fetch -q origin
+  DEFAULT_BRANCH="$(git -C "$REPO_ROOT" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')"
+  DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+  git -C "$REPO_ROOT" worktree add "$WORKTREE_PATH" -b "$BRANCH_NAME" "origin/$DEFAULT_BRANCH"
 fi
 
 echo "Working in worktree: $WORKTREE_PATH (branch: $BRANCH_NAME)"
 
 # ── Initialize the change inside the worktree ───────────────────────────────
 
-(cd "$WORKTREE_PATH" && openspec new change "$CHANGE_NAME")
+CHANGE_YAML="$WORKTREE_PATH/openspec/changes/$CHANGE_NAME/.openspec.yaml"
+if [ -d "$WORKTREE_PATH/openspec/changes/$CHANGE_NAME" ]; then
+  echo "Change $CHANGE_NAME already exists — skipping creation"
+else
+  (cd "$WORKTREE_PATH" && openspec new change "$CHANGE_NAME")
+fi
+
+# Insert a missing x- key; keep an existing value; report a differing one.
+set_key() {
+  [ -n "$2" ] || return 0
+  current="$(grep -E "^$1:" "$CHANGE_YAML" | head -n 1 | sed "s/^$1:[[:space:]]*//")"
+  if [ -z "$current" ]; then
+    [ -z "$(tail -c1 "$CHANGE_YAML")" ] || echo >> "$CHANGE_YAML"
+    printf '%s: %s\n' "$1" "$2" >> "$CHANGE_YAML"
+  elif [ "$current" != "$2" ]; then
+    echo "Keeping existing $1: $current (requested: $2)" >&2
+  fi
+}
+set_key x-tracker-used "$TRACKER"
+set_key x-tracker-key "$KEY"
+set_key x-tracker-site "$SITE"
 
 # ── Summary ──────────────────────────────────────────────────────────────────
 

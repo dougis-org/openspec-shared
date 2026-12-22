@@ -4,7 +4,7 @@
 - `init-change.sh` creates branch `opsx/<name>` while the skills use `<name>`; the CLI is not idempotent on `openspec new change`.
 - `sync-surfaces.sh` copies each skill folder recursively (`rm -rf` then `cp -r`), so `skills/issue-tracker/references/` reaches all seven surfaces unchanged.
 - The OpenSpec CLI 2.3.0 tolerates custom `x-` keys in a change's `.openspec.yaml` (verified with `status`, `list`, `validate`).
-- Jira (site `dougis.atlassian.net`, project `TOOLS`) has the Story statuses Backlog, In Progress, In Review, Done. Automation moves them from branch, PR and merge events.
+- Jira (site `dougis.atlassian.net`, project `TOOLS`) has the Story statuses Backlog, In Progress, In Review, Done. Automation moves them: branch push to In Progress, PR open to In Review, deployment (not PR merge) to Done. Propose pushes the branch and opens no PR; apply opens the single PR on the same branch.
 
 ## Goals / Non-Goals
 

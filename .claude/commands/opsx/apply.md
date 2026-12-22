@@ -28,19 +28,19 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 2. **Read context (minimal)**
 
-   Read `tasks.md` and `tests.md`. For specs, read only the scenarios the `Traceability` section of `tasks.md` links to the pending tasks (locate each by name with Grep for `#### Scenario: <name>` under `specs/`); read a whole spec file only when a task is ambiguous or traceability is missing. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous, or to extract `## GitHub Issues`.
+   Read `tasks.md` and `tests.md`. For specs, read only the scenarios the `Traceability` section of `tasks.md` links to the pending tasks (locate each by name with Grep for `#### Scenario: <name>` under `specs/`); read a whole spec file only when a task is ambiguous or traceability is missing. Read `proposal.md` and `design.md` only on first start of the change, when a task is ambiguous.
 
 3. **Enter the change's worktree**
 
-   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise create it as the propose skill does (`git worktree add .worktrees/<name> <name>` if the branch already exists on remote). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
+   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise create it as the propose skill does (`git fetch origin`, then `git worktree add .worktrees/<name> <KEY>/<name>` if the branch exists on remote, else branch from `origin/<default>`). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
 
 4. **Preflight**
 
    Verify `pr-review-toolkit:review-pr` is available. If not, halt, tell the user the plugin is required with install guidance, and wait for confirmation.
 
-5. **Issue lifecycle: in-progress** *(only if the change is issue-driven; otherwise skip silently)*
+5. **Branch and issue key**
 
-   `gh issue edit #N --add-label "in-progress"`. Discover the project (`gh project list --owner <owner> --format json`), resolve the status option matching "In Progress" (`gh project field-list <n> --owner <owner> --format json`), move the item with `gh project item-edit`. If no item is found, warn and continue. If the token lacks the `project` scope, tell the user to run `gh auth refresh -s project`, skip the project update, and still apply the label.
+   Read `x-tracker-key` from the change's `.openspec.yaml` (see `skills/issue-tracker/SKILL.md`). Without it, treat the change as having no linked issue and ask the user for one before continuing. Work on `<KEY>/<change-name>`: reuse it if propose pushed it, otherwise create it from `origin/<default>`. Never change issue status: tracker automation does it.
 
 6. **Implement tasks (strict BDD/TDD)**
 
@@ -64,9 +64,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 9. **Commit, push, open PR** *(all tasks done, validation green)*
 
    - Commit and push the working branch.
-   - Extract `#N` / `owner/repo#N` references from `## GitHub Issues` in `proposal.md` (ignore list markers, blank lines, the HTML comment). If any exist, the PR body MUST end with a `Closes <ref>` line per reference.
-   - Open the PR to the default branch and announce the URL.
-   - If issue-driven: `gh issue edit #N --add-label "in-review" --remove-label "in-progress"` and move the project item to the status matching "In Review" (same discovery as step 5; warn and skip if not found).
+   - Open the PR to the default branch with the title `<KEY>: <title>` (the key moves the issue to In Review) and announce the URL. Propose opened no PR; this is the only one.
 
 10. **PR triage loop**
 

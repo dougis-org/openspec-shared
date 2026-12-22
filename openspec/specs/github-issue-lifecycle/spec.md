@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Defines how GitHub issues and Project items reflect progress of an issue-driven change (legacy: removed by the `issue-tracker-abstraction` change in favor of `issue-tracker-integration`).
+
+## Requirements
 
 ### Requirement: Linked issue marked in-progress when working branch is created
 When the change is issue-driven (a GitHub issue number is recorded in the proposal), the agent SHALL update the linked issue and its associated GitHub Project item to reflect that work has begun, immediately after the working branch is pushed to remote.
