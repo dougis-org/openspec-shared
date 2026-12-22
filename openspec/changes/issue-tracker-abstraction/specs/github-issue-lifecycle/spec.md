@@ -16,4 +16,4 @@
 
 **Reason**: Closing and completion are handled by tracker automation, not by agent-authored references.
 
-**Migration**: See `issue-tracker-integration`: automation closes the issue on merge.
+**Migration**: See `issue-tracker-integration`: automation closes the issue on deployment.

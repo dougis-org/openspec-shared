@@ -49,6 +49,21 @@ This shared repo provides assets for the following agents out of the box:
 
 ---
 
+## Issue tracker
+
+Declare the repo's tracker in `AGENTS.md`:
+
+```md
+## Issue tracker
+- provider: JIRA
+- site: example.atlassian.net
+- project: KEY
+```
+
+Each change records `x-tracker-used`, `x-tracker-key` and `x-tracker-site` in its `.openspec.yaml`. Agents never move issue status: configure tracker automation (Jira: branch push gives In Progress, PR open gives In Review, deployment gives Done; PR merge does not close the issue). Branches are `<KEY>/<change-name>` and PR titles start with `<KEY>: `.
+
+---
+
 ## Adding to a New Project
 
 Setup takes two steps: add the submodule manually, then run the bootstrap script.
@@ -110,21 +125,21 @@ For an in-depth, step-by-step walkthrough of the end-to-end spec-driven developm
 ### Scaffold a new change
 
 ```sh
-sh scripts/init-change.sh <change-name>
+sh scripts/init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]
 ```
 
-`change-name` must be **kebab-case** (e.g. `add-login`).
+`change-name` must be **kebab-case** (e.g. `add-login`). `KEY` is the uppercase issue key (e.g. `TOOLS-7`); the branch is `<KEY>/<change-name>` and `.openspec.yaml` gets `x-tracker-used`, `x-tracker-key` and `x-tracker-site`. Re-running is safe.
 
 Examples:
 
 ```sh
-sh scripts/init-change.sh add-dark-mode
+sh scripts/init-change.sh add-dark-mode JIRA TOOLS-7 dougis.atlassian.net
 
 # Via npm (if package.json is wired)
-npm run opsx:init-change -- add-dark-mode
+npm run opsx:init-change -- add-dark-mode JIRA TOOLS-7 dougis.atlassian.net
 ```
 
-This creates the change's worktree (`.worktrees/<change-name>`) on branch `opsx/<change-name>`,
+This creates the change's worktree (`.worktrees/<change-name>`) on branch `<KEY>/<change-name>`,
 then runs `openspec new change <change-name>`. Artifacts are not pre-copied: generate each one
 from the schema with `openspec instructions <artifact> --change <change-name> --json`, which
 returns the template, instruction and rules for that step.
@@ -213,4 +228,5 @@ sh .github/openspec-shared/bootstrap.sh
 | `openspec-review-code` | Pre-commit code review for duplication, complexity, and quality (spawned as sub-agent) |
 | `openspec-archive-change` | Finalize and archive a completed change |
 | `pr-reviewer` | Drive an open PR to merge (build/tests, review findings, comments, checks) |
-| `get-next-project-issue` | Find the next unblocked GitHub issue and sync the project docs |
+| `issue-tracker` | Tracker-neutral contract plus Jira, GitHub and Linear references |
+| `get-next-project-issue` | Query the issue tracker for the next unblocked issue (read-only) |

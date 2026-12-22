@@ -13,9 +13,9 @@ metadata:
 
 If no prompt or context was provided, use the **AskUserQuestion tool** first:
 
-> What would you like to explore? You can paste a GitHub issue URL or number, or just describe the problem or idea you want to think through.
+> What would you like to explore? You can paste an issue key or URL, or just describe the problem or idea you want to think through.
 
-If the user gives a GitHub issue reference (URL, `#N`, `N`, or `OWNER/REPO#N`): assign it with `gh issue assign <ref> --me`, fetch it with `gh issue view <ref> --json title,body,comments` (normalize a leading `#N` to `N`; pass URLs and `OWNER/REPO#N` through as-is), summarize what it asks, and open the conversation from there. If the user gives a description, use it directly.
+If the user gives an issue reference: use the `issue-tracker` skill to parse, assign it to me and fetch it, summarize what it asks, and open the conversation from there. If the user gives a description, use it directly.
 
 ---
 

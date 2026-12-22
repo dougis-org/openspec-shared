@@ -65,6 +65,11 @@ Branches SHALL be named `<x-tracker-key>/<change-name>`, PR titles SHALL start w
 - **When** the working branch is created
 - **Then** the branch is `TOOLS-7/issue-tracker-abstraction` and the worktree is `.worktrees/issue-tracker-abstraction`
 
+#### Scenario: Propose pushes the branch without a PR
+- **Given** propose has written the planning artifacts
+- **When** it publishes them
+- **Then** it pushes `<KEY>/<change-name>` and opens no PR; apply reuses that branch and opens the only PR
+
 #### Scenario: PR title carries the key
 - **Given** the working branch `TOOLS-7/issue-tracker-abstraction`
 - **When** the PR is opened
@@ -72,7 +77,7 @@ Branches SHALL be named `<x-tracker-key>/<change-name>`, PR titles SHALL start w
 
 ### Requirement: Agents never transition issue status
 
-Skills SHALL NOT move an issue between statuses; tracker automation SHALL drive transitions from branch, PR and merge events, and skills SHALL document that automation as a prerequisite.
+Skills SHALL NOT move an issue between statuses; tracker automation SHALL drive transitions (branch push to In Progress, PR open to In Review, deployment to Done), and skills SHALL document that automation as a prerequisite.
 
 #### Scenario: Apply makes no tracker writes
 - **Given** an issue-driven change in apply
