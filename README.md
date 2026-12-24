@@ -187,12 +187,16 @@ If you prefer to control each step yourself:
 
 ```sh
 git submodule update --remote .github/openspec-shared
-git add .github/openspec-shared
-git commit -m "chore: bump openspec-shared to latest"
-git push
+git add .github/openspec-shared   # bootstrap checks out the staged commit
 
 # Refresh copied assets
 sh .github/openspec-shared/bootstrap.sh
+
+# Review, then stage the refreshed and removed paths along with the manifest
+git status
+git add openspec/.openspec-shared-manifest <refreshed paths>
+git commit -m "chore: bump openspec-shared to latest"
+git push
 ```
 
 ---
