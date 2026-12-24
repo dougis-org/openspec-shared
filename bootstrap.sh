@@ -14,7 +14,9 @@
 # worktrees and on filesystems without symlink support.
 #
 # The script is idempotent: re-running it after a submodule bump refreshes all copies.
-# Existing files, directories, or symlinks at managed paths are removed and replaced.
+# Only the entries openspec-shared ships are replaced; your own files next to them are kept.
+# Installed directory entries are recorded in openspec/.openspec-shared-manifest (commit it),
+# so that entries later retired from openspec-shared are removed on the next run.
 
 set -e
 
@@ -52,30 +54,68 @@ git submodule update --init "$SUBMODULE_PATH"
 
 # ── Helper functions ────────────────────────────────────────────────────────
 
+. "$SUBMODULE_PATH/managed.sh"
+INSTALLED=$(mktemp)
+trap 'rm -f "$INSTALLED"' EXIT
+
+# replace <source> <destination> — overwrite one file or directory that openspec-shared owns.
+replace() {
+  if [ -L "$2" ] || [ -f "$2" ]; then
+    rm -f "$2"
+  elif [ -d "$2" ]; then
+    rm -rf "$2"
+  fi
+  cp -r "$1" "$2"
+}
+
 # copy_asset <path_in_shared_repo> <destination_in_downstream>
 #
-# Removes whatever exists at the destination (symlink, directory, or file) and copies the
-# asset fresh from the submodule. Skips silently if the source does not exist.
-
+# Copies a single file. Skips silently if the source does not exist.
 copy_asset() {
-  src_rel="$1"     # e.g. ".claude/skills"
-  dest="$2"        # e.g. ".claude/skills"
-  abs_src="$SUBMODULE_PATH/$src_rel"
-
+  abs_src="$SUBMODULE_PATH/$1"
   [ -e "$abs_src" ] || return 0
 
-  mkdir -p "$(dirname "$dest")"
-  if [ -L "$dest" ] || [ -f "$dest" ]; then
-    rm -f "$dest"
-  elif [ -d "$dest" ]; then
-    rm -rf "$dest"
+  mkdir -p "$(dirname "$2")"
+  echo "  copy  $2  <-  $abs_src"
+  replace "$abs_src" "$2"
+}
+
+# A symlink where a directory belongs (older installs) would make copies land in its target.
+unlink_dir() {
+  if [ -L "$1" ] || [ -f "$1" ]; then
+    rm -f "$1"
   fi
-  echo "  copy  $dest  <-  $abs_src"
-  if [ -d "$abs_src" ]; then
-    cp -r "$abs_src" "$dest"
-  else
-    cp "$abs_src" "$dest"
-  fi
+}
+
+# copy_entries <dir_in_shared_repo> <directory_in_downstream>
+#
+# Replaces each shipped entry and leaves everything else in the directory alone.
+copy_entries() {
+  abs_src="$SUBMODULE_PATH/$1"
+  [ -d "$abs_src" ] || return 0
+
+  unlink_dir "$2"
+  mkdir -p "$2"
+  echo "  copy  $2/*  <-  $abs_src"
+  for entry in "$abs_src"/* "$abs_src"/.[!.]*; do
+    [ -e "$entry" ] || continue
+    replace "$entry" "$2/${entry##*/}"
+    echo "$2/${entry##*/}" >> "$INSTALLED"
+  done
+}
+
+# Removes entries a previous run installed that openspec-shared no longer ships.
+remove_retired() {
+  [ -f "$MANIFEST" ] || return 0
+  while IFS= read -r path || [ -n "$path" ]; do
+    path=$(printf '%s' "$path" | tr -d '\r')
+    is_managed_entry "$path" || continue
+    grep -qxF -e "$path" "$INSTALLED" && continue
+    if [ -e "$path" ] || [ -L "$path" ]; then
+      echo "  remove  $path  (retired from openspec-shared)"
+      rm -rf "$path"
+    fi
+  done < "$MANIFEST"
 }
 
 # ── Asset wiring ────────────────────────────────────────────────────────────
@@ -83,35 +123,42 @@ copy_asset() {
 echo "==> Wiring agent surfaces"
 
 # .codex/
-copy_asset "skills"                      ".codex/skills"
+copy_entries "skills"                      ".codex/skills"
 
 # .claude/ — prefer per-surface skills dir, fall back to generic skills/
-copy_asset ".claude/skills"              ".claude/skills"
-copy_asset ".claude/commands"            ".claude/commands"
+copy_entries ".claude/skills"              ".claude/skills"
+# commands/ is shared with your own commands, even inside opsx/, so copy file by file.
+unlink_dir ".claude/commands"
+copy_entries ".claude/commands/opsx"       ".claude/commands/opsx"
 
 # .gemini/ — prefer per-surface skills dir, fall back to generic skills/
-copy_asset ".gemini/skills"              ".gemini/skills"
-copy_asset ".gemini/commands"            ".gemini/commands"
+copy_entries ".gemini/skills"              ".gemini/skills"
+unlink_dir ".gemini/commands"
+copy_entries ".gemini/commands/opsx"       ".gemini/commands/opsx"
 
 # .agents/ — Antigravity IDE surface
-copy_asset "skills"                      ".agents/skills"
+copy_entries "skills"                      ".agents/skills"
 
 # .devin/ — Devin CLI surface (skills live in place; no wrapper generation)
-copy_asset "skills"                      ".devin/skills"
+copy_entries "skills"                      ".devin/skills"
 
 # .agent/ — Antigravity CLI surface (skills + workflows)
-copy_asset ".agent/skills"               ".agent/skills"
-copy_asset ".agent/workflows"            ".agent/workflows"
+copy_entries ".agent/skills"               ".agent/skills"
+copy_entries ".agent/workflows"            ".agent/workflows"
 
 # .github/ — agent surfaces only; workflows are downstream-repo-owned
-copy_asset ".github/skills"              ".github/skills"
-copy_asset ".github/prompts"             ".github/prompts"
+copy_entries ".github/skills"              ".github/skills"
+copy_entries ".github/prompts"             ".github/prompts"
 
 echo "==> Wiring openspec assets"
 
 mkdir -p openspec
-copy_asset "openspec/schemas"            "openspec/schemas"
+copy_entries "openspec/schemas"            "openspec/schemas"
 copy_asset "openspec/config.yaml"        "openspec/config.yaml"
+
+echo "==> Removing retired openspec items"
+remove_retired
+sort -u "$INSTALLED" > "$MANIFEST"
 
 echo "==> Wiring scripts"
 

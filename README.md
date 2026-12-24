@@ -90,7 +90,7 @@ The script:
 - copies assets for all supported agent surfaces (`.codex/`, `.agents/`, `.claude/`, `.gemini/`, `.github/`, `.agent/`, `.devin/`)
 - copies `openspec/schemas`, `openspec/config.yaml`, and `scripts/init-change.sh`
 
-Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule — existing files, directories, and symlinks at managed paths are replaced.
+Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule. Only the entries openspec-shared ships (each skill, command file, prompt, workflow and schema, plus `openspec/config.yaml` and `scripts/init-change.sh`) are replaced; your own files alongside them are kept. Bootstrap records what it installed in `openspec/.openspec-shared-manifest` — commit it, so that items later retired from openspec-shared are removed on the next run.
 
 Copies do not update automatically. After bumping the submodule, re-run bootstrap to refresh them. (`--copy` is still accepted but is now a no-op.)
 
@@ -99,7 +99,8 @@ Copies do not update automatically. After bumping the submodule, re-run bootstra
 ```sh
 git add .gitmodules .github/openspec-shared \
     .codex .agents .claude .gemini .agent .devin .github/skills .github/prompts \
-    openspec/schemas openspec/config.yaml scripts/init-change.sh
+    openspec/schemas openspec/config.yaml openspec/.openspec-shared-manifest \
+    scripts/init-change.sh
 git commit -m "chore: add openspec-shared submodule and bootstrap assets"
 git push
 ```
@@ -164,8 +165,8 @@ sh .github/openspec-shared/update.sh
 
 This single command:
 1. Pulls the latest `openspec-shared` commit from the remote
-2. Stages and commits the submodule pointer bump (`chore: bump openspec-shared to latest`)
-3. Re-runs `bootstrap.sh` to refresh all copied assets
+2. Stages the submodule pointer bump and re-runs `bootstrap.sh` to refresh all copied assets
+3. Commits the bump together with the refreshed copies; your other changes stay out of the commit
 
 Then push when ready:
 
@@ -178,7 +179,7 @@ git push
 | Flag | Effect |
 | ---- | ------ |
 | `--copy` | Accepted for backward compatibility; bootstrap always copies |
-| `--no-commit` | Refresh copies without creating a git commit (stage/commit manually) |
+| `--no-commit` | Refresh copies without creating a git commit (the submodule bump is left staged) |
 
 #### Manual alternative
 
@@ -186,12 +187,16 @@ If you prefer to control each step yourself:
 
 ```sh
 git submodule update --remote .github/openspec-shared
-git add .github/openspec-shared
-git commit -m "chore: bump openspec-shared to latest"
-git push
+git add .github/openspec-shared   # bootstrap checks out the staged commit
 
 # Refresh copied assets
 sh .github/openspec-shared/bootstrap.sh
+
+# Review, then stage the refreshed and removed paths along with the manifest
+git status
+git add openspec/.openspec-shared-manifest <refreshed paths>
+git commit -m "chore: bump openspec-shared to latest"
+git push
 ```
 
 ---
