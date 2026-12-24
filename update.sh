@@ -21,7 +21,6 @@ set -e
 SUBMODULE_PATH=".github/openspec-shared"
 COPY_FLAG=""
 NO_COMMIT=false
-MANIFEST="openspec/.openspec-shared-manifest"
 
 # ── Argument parsing ────────────────────────────────────────────────────────
 
@@ -59,6 +58,9 @@ git submodule update --remote "$SUBMODULE_PATH"
 # Stage the bump first: bootstrap's `git submodule update` checks out the staged commit.
 git add "$SUBMODULE_PATH"
 
+# Sourced after the submodule update, so these are the new version's rules.
+. "$SUBMODULE_PATH/managed.sh"
+
 # Read before bootstrap rewrites it, so that retired entries get committed as removals.
 OLD_ENTRIES=$(cat "$MANIFEST" 2>/dev/null || true)
 
@@ -71,30 +73,35 @@ sh "$SUBMODULE_PATH/bootstrap.sh" $COPY_FLAG
 
 # Only paths bootstrap manages, so your other work is never swept into the commit.
 commit_update() {
+  # Manifest lines are file names, never git patterns.
+  export GIT_LITERAL_PATHSPECS=1
+
   set --
   while IFS= read -r path; do
-    [ -n "$path" ] || continue
-    if { [ -e "$path" ] && ! git check-ignore -q "$path"; } || [ -n "$(git ls-files -- "$path")" ]; then
-      set -- "$@" "$path"
-    fi
-  done <<EOF_PATHS
-$SUBMODULE_PATH
-$MANIFEST
-openspec/config.yaml
-scripts/init-change.sh
+    is_managed_entry "$path" || continue
+    set -- "$@" "$path"
+  done <<EOF_ENTRIES
 $(printf '%s\n' "$OLD_ENTRIES" | tr -d '\r')
 $(cat "$MANIFEST" 2>/dev/null || true)
-EOF_PATHS
+EOF_ENTRIES
+  set -- "$SUBMODULE_PATH" "$MANIFEST" openspec/config.yaml scripts/init-change.sh "$@"
 
-  git add -A -- "$@"
-  if git diff --cached --quiet -- "$@"; then
+  # Keep the paths that have something to commit (ignored and absent ones have nothing).
+  for path; do
+    shift
+    if { [ -e "$path" ] && ! GIT_LITERAL_PATHSPECS=0 git check-ignore -q "$path"; } || [ -n "$(git ls-files -- "$path")" ]; then
+      git add -A -- "$path"
+      git diff --cached --quiet -- "$path" || set -- "$@" "$path"
+    fi
+  done
+
+  if [ "$#" -eq 0 ]; then
     echo "==> Already up to date — no commit needed"
     return 0
   fi
   echo "==> Committing submodule bump and refreshed copies"
-  git diff --cached --name-only --no-renames -z -- "$@" |
-    git commit -q -m "chore: bump openspec-shared to latest and refresh copied assets" \
-      --pathspec-from-file=- --pathspec-file-nul
+  unset GIT_LITERAL_PATHSPECS # so commit hooks do not inherit it
+  git commit -q -m "chore: bump openspec-shared to latest and refresh copied assets" -- "$@"
   echo ""
   echo "    Commit created. Run 'git push' when ready to share."
 }

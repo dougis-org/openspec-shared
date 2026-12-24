@@ -54,10 +54,7 @@ git submodule update --init "$SUBMODULE_PATH"
 
 # ── Helper functions ────────────────────────────────────────────────────────
 
-MANIFEST="openspec/.openspec-shared-manifest"
-MANAGED_DIRS=".codex/skills .claude/skills .claude/commands .gemini/skills .gemini/commands
-  .agents/skills .devin/skills .agent/skills .agent/workflows .github/skills .github/prompts
-  openspec/schemas"
+. "$SUBMODULE_PATH/managed.sh"
 INSTALLED=$(mktemp)
 trap 'rm -f "$INSTALLED"' EXIT
 
@@ -83,6 +80,13 @@ copy_asset() {
   replace "$abs_src" "$2"
 }
 
+# A symlink where a directory belongs (older installs) would make copies land in its target.
+unlink_dir() {
+  if [ -L "$1" ] || [ -f "$1" ]; then
+    rm -f "$1"
+  fi
+}
+
 # copy_entries <dir_in_shared_repo> <directory_in_downstream>
 #
 # Replaces each shipped entry and leaves everything else in the directory alone.
@@ -90,10 +94,7 @@ copy_entries() {
   abs_src="$SUBMODULE_PATH/$1"
   [ -d "$abs_src" ] || return 0
 
-  # A symlink here (older installs) would make the copies land in its target.
-  if [ -L "$2" ] || [ -f "$2" ]; then
-    rm -f "$2"
-  fi
+  unlink_dir "$2"
   mkdir -p "$2"
   echo "  copy  $2/*  <-  $abs_src"
   for entry in "$abs_src"/* "$abs_src"/.[!.]*; do
@@ -101,18 +102,6 @@ copy_entries() {
     replace "$entry" "$2/${entry##*/}"
     echo "$2/${entry##*/}" >> "$INSTALLED"
   done
-}
-
-# True only for a direct child of a managed directory, so that a bad manifest line
-# can never delete anything else.
-is_managed_entry() {
-  case "${1##*/}" in ''|.|..) return 1 ;; esac
-  for managed in $MANAGED_DIRS; do
-    if [ "${1%/*}" = "$managed" ] && [ ! -L "$managed" ]; then
-      return 0
-    fi
-  done
-  return 1
 }
 
 # Removes entries a previous run installed that openspec-shared no longer ships.
@@ -138,11 +127,14 @@ copy_entries "skills"                      ".codex/skills"
 
 # .claude/ — prefer per-surface skills dir, fall back to generic skills/
 copy_entries ".claude/skills"              ".claude/skills"
-copy_entries ".claude/commands"            ".claude/commands"
+# commands/ is shared with your own commands, even inside opsx/, so copy file by file.
+unlink_dir ".claude/commands"
+copy_entries ".claude/commands/opsx"       ".claude/commands/opsx"
 
 # .gemini/ — prefer per-surface skills dir, fall back to generic skills/
 copy_entries ".gemini/skills"              ".gemini/skills"
-copy_entries ".gemini/commands"            ".gemini/commands"
+unlink_dir ".gemini/commands"
+copy_entries ".gemini/commands/opsx"       ".gemini/commands/opsx"
 
 # .agents/ — Antigravity IDE surface
 copy_entries "skills"                      ".agents/skills"

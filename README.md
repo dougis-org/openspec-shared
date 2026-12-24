@@ -90,7 +90,7 @@ The script:
 - copies assets for all supported agent surfaces (`.codex/`, `.agents/`, `.claude/`, `.gemini/`, `.github/`, `.agent/`, `.devin/`)
 - copies `openspec/schemas`, `openspec/config.yaml`, and `scripts/init-change.sh`
 
-Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule. Only the entries openspec-shared ships (each skill, command, prompt, workflow and schema, plus `openspec/config.yaml` and `scripts/init-change.sh`) are replaced; your own files alongside them are kept. Bootstrap records what it installed in `openspec/.openspec-shared-manifest` — commit it, so that items later retired from openspec-shared are removed on the next run.
+Assets are always copied, never symlinked, so they work in git worktrees and on filesystems without symlink support. It is safe to re-run after bumping the submodule. Only the entries openspec-shared ships (each skill, command file, prompt, workflow and schema, plus `openspec/config.yaml` and `scripts/init-change.sh`) are replaced; your own files alongside them are kept. Bootstrap records what it installed in `openspec/.openspec-shared-manifest` — commit it, so that items later retired from openspec-shared are removed on the next run.
 
 Copies do not update automatically. After bumping the submodule, re-run bootstrap to refresh them. (`--copy` is still accepted but is now a no-op.)
 
@@ -99,7 +99,8 @@ Copies do not update automatically. After bumping the submodule, re-run bootstra
 ```sh
 git add .gitmodules .github/openspec-shared \
     .codex .agents .claude .gemini .agent .devin .github/skills .github/prompts \
-    openspec/schemas openspec/config.yaml scripts/init-change.sh
+    openspec/schemas openspec/config.yaml openspec/.openspec-shared-manifest \
+    scripts/init-change.sh
 git commit -m "chore: add openspec-shared submodule and bootstrap assets"
 git push
 ```

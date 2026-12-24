@@ -38,6 +38,7 @@ bootstrap() { sh "$SUB/bootstrap.sh" >/dev/null 2>&1; }
 LOCAL_FILES=".claude/commands/review-pr.md .claude/skills/mine/SKILL.md
 .gemini/commands/mine.toml .gemini/skills/mine/SKILL.md .codex/skills/mine/SKILL.md
 .agents/skills/mine/SKILL.md .devin/skills/mine/SKILL.md .agent/skills/mine/SKILL.md
+.claude/commands/opsx/mine.md .gemini/commands/opsx/mine.toml
 .agent/workflows/mine.md .github/skills/mine/SKILL.md .github/prompts/review-pr.prompt.md
 .github/prompts/includes/shared.md openspec/schemas/mine/schema.yaml scripts/mine.sh"
 
@@ -61,9 +62,25 @@ bootstrap
 check "stale file inside a shipped skill removed" ! -e .claude/skills/pr-reviewer/stale.md
 check "shipped prompt restored" "$(head -n 1 .github/prompts/opsx-apply.prompt.md)" != edited
 
-echo "# retired openspec items are removed"
-rm -rf "$SUB/skills/pr-reviewer" "$SUB/.github/prompts/opsx-apply.prompt.md"
+echo "# a symlinked commands directory is converted without touching the submodule"
+new_downstream
+mkdir -p .claude
+ln -s "../$SUB/.claude/commands" .claude/commands
 bootstrap
+check "commands symlink replaced" ! -L .claude/commands
+check "submodule command intact" -f "$SUB/.claude/commands/opsx/apply.md"
+check "command installed" -f .claude/commands/opsx/apply.md
+
+echo "# retired openspec items are removed"
+new_downstream
+bootstrap
+rm -rf "$SUB/skills/pr-reviewer" "$SUB/.github/prompts/opsx-apply.prompt.md" \
+  "$SUB/.claude/commands/opsx/apply.md"
+put .claude/commands/opsx/mine.md
+put .github/prompts/review-pr.prompt.md
+bootstrap
+check "retired command removed" ! -e .claude/commands/opsx/apply.md
+check "local command kept" -f .claude/commands/opsx/mine.md
 check "retired skill removed" ! -e .codex/skills/pr-reviewer
 check "retired prompt removed" ! -e .github/prompts/opsx-apply.prompt.md
 check "local prompt kept" -f .github/prompts/review-pr.prompt.md
@@ -73,6 +90,7 @@ echo "# manifest cannot reach outside managed directories"
 put "$TMP/outside.txt"
 put README.md
 put .github/workflows/ci.yml
+put .claude/skills/mine/SKILL.md
 printf '%s\n' ../outside.txt README.md .github/workflows/ci.yml .claude/skills/.. \
   .claude/skills/. .claude/skills/mine/SKILL.md >> "$MANIFEST"
 bootstrap; check "bootstrap exits 0" $? -eq 0
@@ -117,6 +135,8 @@ git init -q
 git submodule --quiet add "$TMP/upstream" "$SUB" >/dev/null 2>&1
 echo .devin/ > .gitignore
 bootstrap
+put .claude/commands/opsx/mine.md
+put .claude/skills/private/SKILL.md
 save . setup
 
 echo changed >> "$TMP/upstream/skills/openspec-review-code/SKILL.md"
@@ -125,15 +145,23 @@ save "$TMP/upstream" v2
 put notes.txt
 put staged.txt; git add staged.txt
 put .claude/skills/mine/SKILL.md
+put .claude/skills/private/SKILL.md edited
+# Manifest lines that git would expand, or that name files outside managed directories.
+put unrelated.txt
+git add unrelated.txt && git commit -qm unrelated -- unrelated.txt
+echo edited > unrelated.txt
+printf '%s\n' unrelated.txt . '.claude/skills/*' >> "$MANIFEST"
 
 sh "$SUB/update.sh" >/dev/null 2>&1; check "update exits 0" $? -eq 0
 committed M "$SUB"; check "submodule bump committed" $? -eq 0
 committed M .codex/skills/openspec-review-code/SKILL.md; check "refreshed copy committed" $? -eq 0
 committed D .codex/skills/pr-reviewer/SKILL.md; check "retired item removal committed" $? -eq 0
-check "only untracked files of the user left" "$(git status --porcelain | tr '\n' ' ')" = "A  staged.txt ?? .claude/skills/mine/ ?? notes.txt "
+check "only untracked files of the user left" "$(git status --porcelain | tr '\n' ' ')" = " M .claude/skills/private/SKILL.md A  staged.txt  M unrelated.txt ?? .claude/skills/mine/ ?? notes.txt "
 head_before=$(git rev-parse HEAD)
 sh "$SUB/update.sh" >/dev/null 2>&1; check "no-op update exits 0" $? -eq 0
 check "no-op update makes no commit" "$(git rev-parse HEAD)" = "$head_before"
+
+check "tracked local command kept" -f .claude/commands/opsx/mine.md
 
 echo "# update.sh --no-commit copies the new version"
 echo newest >> "$TMP/upstream/skills/openspec-review-code/SKILL.md"
