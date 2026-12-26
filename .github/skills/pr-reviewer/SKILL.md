@@ -1,6 +1,6 @@
 ---
 name: pr-reviewer
-description: Own a pull request to merge: fix build/test failures, then review findings and comments, then remaining required checks, until merged.
+description: "Own a pull request to merge: fix build/test failures, then review findings and comments, then remaining required checks, until merged."
 license: MIT
 metadata:
   author: ai-agent-setup
