@@ -47,7 +47,7 @@ Propose and `init-change.sh` SHALL write `x-tracker-used` (JIRA, LINEAR or GITHU
 #### Scenario: Archive of a legacy change
 - **Given** a change with no `x-tracker-key` is ready to archive
 - **When** the archive skill needs the doc-PR branch name
-- **Then** it asks the user for the issue key (or to create one), writes `x-tracker-used`, `x-tracker-key` and `x-tracker-site` into `.openspec.yaml`, and only then creates `<KEY>/archive-<change-name>`
+- **Then** it asks the user for the issue key (or to create one), writes `x-tracker-used`, `x-tracker-key` and `x-tracker-site` into `.openspec.yaml`, and only then creates `<prefix>/<lowercase-key>-archive-<change-name>`
 
 ### Requirement: Provider details load only for the active provider
 
@@ -60,22 +60,27 @@ The `issue-tracker` skill SHALL keep a provider-independent contract in `SKILL.m
 
 ### Requirement: Every branch and PR carries the issue key
 
-Branches SHALL be named `<x-tracker-key>/<change-name>`, PR titles SHALL start with `<x-tracker-key>: `, and the archive doc-PR branch SHALL be `<x-tracker-key>/archive-<change-name>`.
+Change branches SHALL be named `<prefix>/<lowercase-key>-<change-name>`, the archive doc-PR branch `<prefix>/<lowercase-key>-archive-<change-name>`, and PR titles SHALL start `[<KEY>] `. An existing change branch SHALL be reused whatever its prefix, including a legacy `<KEY>/<change-name>`. `hotfix/<slug>` is accepted for fixes without a change.
 
 #### Scenario: Branch derived from metadata
-- **Given** change `issue-tracker-abstraction` with `x-tracker-key: TOOLS-7`
+- **Given** change `add-login` with `x-tracker-key: TOOLS-7` in Devin
 - **When** the working branch is created
-- **Then** the branch is `TOOLS-7/issue-tracker-abstraction` and the worktree is `.worktrees/issue-tracker-abstraction`
+- **Then** the branch is `devin/tools-7-add-login` and the worktree is `.worktrees/add-login`
+
+#### Scenario: Apply in another harness reuses the branch
+- **Given** branch `cc/tools-7-add-login` or `TOOLS-7/add-login` exists
+- **When** another harness starts apply or runs `init-change.sh`
+- **Then** that branch is used and no new branch is created
 
 #### Scenario: Propose pushes the branch without a PR
 - **Given** propose has written the planning artifacts
 - **When** it publishes them
-- **Then** it pushes `<KEY>/<change-name>` and opens no PR; apply reuses that branch and opens the only PR
+- **Then** it pushes the change branch and opens no PR; apply reuses that branch and opens the only PR
 
 #### Scenario: PR title carries the key
-- **Given** the working branch `TOOLS-7/issue-tracker-abstraction`
+- **Given** a change with key `TOOLS-7`
 - **When** the PR is opened
-- **Then** its title begins with `TOOLS-7: `
+- **Then** its title begins with `[TOOLS-7] `
 
 ### Requirement: Agents never transition issue status
 
@@ -97,7 +102,7 @@ Propose SHALL require a linked issue and SHALL create one through the active pro
 
 ### Requirement: Tracker reads fetch only the fields needed
 
-Provider references SHALL fetch only the fields an operation needs and SHALL read an issue description only when it is the basis for a proposal.
+Provider references SHALL fetch only the fields an operation needs and SHALL read an issue description only when it is the basis for an exploration or proposal.
 
 #### Scenario: Next-issue lookup skips descriptions
 - **Given** the Jira reference is active
