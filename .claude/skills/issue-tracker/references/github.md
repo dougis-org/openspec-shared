@@ -13,4 +13,4 @@ Uses `gh`. `x-tracker-key` is `GH-<N>` for issue number N (an uppercase, hyphena
   ```bash
   gh api graphql -F owner=OWNER -F repo=REPO -F number=<N> -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){closedByPullRequestsReferences(first:20,includeClosedPrs:false){nodes{url state}}}}}'
   ```
-- **link**: GitHub only: end the PR body with `Closes #N` if the team wants merge-time closing (this is GitHub's own mechanism; other providers use the key in the PR title).
+- **link**: GitHub only: end the PR body with `Closes #N`, or `Closes OWNER/REPO#N` when the issue is in a different repo from the PR, if the team wants merge-time closing (this is GitHub's own mechanism; other providers use the key in the PR title).

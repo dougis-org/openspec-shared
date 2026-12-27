@@ -65,7 +65,9 @@ BRANCH_NAME="$KEY/$CHANGE_NAME"
 WORKTREE_PATH="$REPO_ROOT/.worktrees/$CHANGE_NAME"
 
 if [ "$TRACKER" = JIRA ] && [ -z "$SITE" ] &&
-  ! grep -qE '^x-tracker-site:' "$WORKTREE_PATH/openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null; then
+  ! { cat "$WORKTREE_PATH/openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null ||
+      git -C "$REPO_ROOT" show "refs/heads/$BRANCH_NAME:openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null; } |
+    grep -qE '^x-tracker-site:'; then
   echo "A JIRA change needs a site, such as example.atlassian.net." >&2
   exit 1
 fi

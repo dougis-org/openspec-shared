@@ -41,6 +41,12 @@ check "re-run without the recorded site succeeds" init add-a JIRA TOOLS-1
 git -C .worktrees/add-a switch -q -c other-branch
 check "existing worktree on another branch succeeds" init add-a JIRA TOOLS-1
 check "and prints that branch in the push command" grep -q 'git push -u origin other-branch' "$TMP/out"
+init add-f JIRA TOOLS-6 example.atlassian.net
+git -C .worktrees/add-f add -A
+git -C .worktrees/add-f -c user.name=t -c user.email=t@example.com commit -q -m change
+git worktree remove .worktrees/add-f
+check "reattaching a branch that records the site succeeds" init add-f JIRA TOOLS-6
+check "and keeps the site" grep -qx 'x-tracker-site: example.atlassian.net' "$(yaml add-f)"
 check "GitHub repository site accepted" init add-b GITHUB GH-2 github.com/owner/repo
 check "repository site recorded" grep -qx 'x-tracker-site: github.com/owner/repo' "$(yaml add-b)"
 check "LINEAR needs no site" init add-c LINEAR ENG-3
