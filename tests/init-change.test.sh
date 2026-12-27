@@ -38,6 +38,9 @@ check "JIRA with a site succeeds" init add-a JIRA TOOLS-1 example.atlassian.net
 check "site recorded" grep -qx 'x-tracker-site: example.atlassian.net' "$(yaml add-a)"
 check "prints the push command" grep -q 'git push -u origin TOOLS-1/add-a' "$TMP/out"
 check "re-run without the recorded site succeeds" init add-a JIRA TOOLS-1
+git -C .worktrees/add-a switch -q -c other-branch
+check "existing worktree on another branch succeeds" init add-a JIRA TOOLS-1
+check "and prints that branch in the push command" grep -q 'git push -u origin other-branch' "$TMP/out"
 check "GitHub repository site accepted" init add-b GITHUB GH-2 github.com/owner/repo
 check "repository site recorded" grep -qx 'x-tracker-site: github.com/owner/repo' "$(yaml add-b)"
 check "LINEAR needs no site" init add-c LINEAR ENG-3

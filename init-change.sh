@@ -75,6 +75,8 @@ fi
 # Check if a worktree for this change already exists
 if git -C "$REPO_ROOT" worktree list | grep -q "$WORKTREE_PATH"; then
   echo "Worktree already exists at $WORKTREE_PATH — skipping creation"
+  CURRENT_BRANCH="$(git -C "$WORKTREE_PATH" branch --show-current)"
+  BRANCH_NAME="${CURRENT_BRANCH:-$BRANCH_NAME}"
 elif git -C "$REPO_ROOT" branch --list "$BRANCH_NAME" | grep -q "$BRANCH_NAME"; then
   # Branch exists (e.g. after a crash or manual cleanup) — re-attach worktree
   echo "Branch $BRANCH_NAME exists — re-attaching worktree at $WORKTREE_PATH"

@@ -8,5 +8,9 @@ Uses `gh`. `x-tracker-key` is `GH-<N>` for issue number N (an uppercase, hyphena
 - **fetch**: `gh issue view <N> --json title,state` (add `body` only when the issue is the basis for an exploration or proposal).
 - **create**: `gh issue create --title <t> --body <b>`; the printed URL gives the number.
 - **assign**: `gh issue edit <N> --add-assignee @me`.
-- **next**: `gh issue list --assignee @me --state open --json number,title,labels --limit 5`, then `gh issue list --search "no:assignee" --state open --json number,title,labels --limit 5`. Raise `--limit` while it returns that many and no candidate survives the checks below. Skip an issue that has the `blocked` label, an open blocker (`gh api repos/OWNER/REPO/issues/<N>/dependencies/blocked_by` returns an entry with `state: open`) or an open PR that will close it (`gh issue view <N> --json closedByPullRequestsReferences`, then check each PR's state with `gh pr view <url> --json state`).
+- **next**: `gh issue list --assignee @me --state open --json number,title,labels --limit 5`, then `gh issue list --search "no:assignee" --state open --json number,title,labels --limit 5`. Raise `--limit` while it returns that many and no candidate survives the checks below. Skip an issue that has the `blocked` label, an open blocker (`gh api repos/OWNER/REPO/issues/<N>/dependencies/blocked_by` returns an entry with `state: open`) or an open PR that will close it (the query below returns a node with `state: OPEN`):
+
+  ```bash
+  gh api graphql -F owner=OWNER -F repo=REPO -F number=<N> -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){closedByPullRequestsReferences(first:20,includeClosedPrs:false){nodes{url state}}}}}'
+  ```
 - **link**: GitHub only: end the PR body with `Closes #N` if the team wants merge-time closing (this is GitHub's own mechanism; other providers use the key in the PR title).

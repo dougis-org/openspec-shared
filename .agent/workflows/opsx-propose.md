@@ -32,7 +32,7 @@ A kebab-case change name or a description of what to build, or an issue referenc
    git push -u origin "<KEY>/<name>"
    ```
 
-   If the worktree already exists (`init-change.sh` does not push), run the `git push` line in it.
+   If the worktree already exists (`init-change.sh` does not push), push whichever branch it has checked out: `git -C ".worktrees/<name>" push -u origin HEAD`.
 
    The branch name carries the issue key so tracker automation can find it. Propose opens no PR; apply reuses this branch and opens the only PR.
 
