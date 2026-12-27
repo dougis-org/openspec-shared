@@ -4,7 +4,7 @@ TOOLS-20
 
 ## Why
 
-- Problem statement: Commits and PRs from Claude Code, OpenCode, Antigravity and Devin cannot be told apart, because local agents share one GitHub account and the skills emit no harness marker.
+- Problem statement: Commits and PRs from Claude Code, OpenCode, Antigravity, Devin, Codex and Copilot cannot be told apart, because local agents share one GitHub account and the skills emit no harness marker.
 - Why now / impact: PR cycle time, rework and output cannot be compared across harnesses in Weave or GitHub. The attribution rules (`dougis-org/personal-dev-linux-env#10`) and warning check (`dougis-org/cicd-tooling#10`) contradict the naming these skills require, so once that check is wired in, an agent following the skills would be warned on every PR.
 - Current vs desired behavior:
 
@@ -16,12 +16,13 @@ TOOLS-20
   | PR body footer | none | `Jira: <KEY>` and `Generated with: <Harness> (<Model, if known>)` |
   | Commit trailers | none | `Agent:`, `Refs: <KEY>`, `Co-authored-by:` |
 
-  Prefixes and `Agent:` values: Claude Code `cc/` `claude-code`, OpenCode `oc/` `opencode`, Antigravity `ag/` `antigravity`, Devin `devin/` `devin`.
+  Prefixes and `Agent:` values: Claude Code `cc/` `claude-code`, OpenCode `oc/` `opencode`, Antigravity `ag/` `antigravity`, Devin `devin/` `devin`, Codex `codex/` `codex`, Copilot `copilot/` `copilot`. `hotfix/<slug>` branches are also accepted without a warning.
 - Constraints, assumptions, edge cases:
+  - Lowercase keys in branch names are assumed to match tracker automation for now (decided by Doug).
   - `.openspec.yaml` keeps the uppercase key; only the branch lowercases it. Worktree directories stay `.worktrees/<change-name>`.
   - Propose and apply may run in different harnesses. Assumption: apply reuses the existing branch, whatever its prefix, and each commit names the harness that made it.
   - Changes already on a `<KEY>/<change-name>` branch finish on that branch.
-  - `issue-tracker-abstraction` (TOOLS-13) is not archived, so `issue-tracker-integration` is not yet under `openspec/specs/`. It must be archived before this change's specs can modify it.
+  - `issue-tracker-abstraction` (TOOLS-13) is archived, so this change's specs modify `issue-tracker-integration`.
 
 ## Scope
 
@@ -47,19 +48,22 @@ TOOLS-20
 
 ### Modified Capabilities
 
-- issue-tracker-integration — **BREAKING**: branch and PR title formats change (pending the TOOLS-13 archive).
+- issue-tracker-integration — **BREAKING**: branch and PR title formats change. Its description-read rule also gains "exploration", matching the skills since `openspec-shared#31`.
 
 ## Risks
 
-- Risk / impact / mitigation: Jira automation may not match a lowercase key in a branch name, so a branch push would no longer move the issue to In Progress. The current skill states that automation does not match lowercase. Mitigation: push a test branch before approval; the `[<KEY>]` PR title and `Refs:` trailer keep the uppercase key.
+- Risk / impact / mitigation: the lowercase assumption is wrong and a branch push no longer moves the issue to In Progress. Mitigation: the `[<KEY>]` PR title and `Refs:` trailer keep the uppercase key; revisit if a push does not move an issue.
 - Risk / impact / mitigation: a harness cannot identify itself and picks the wrong prefix. Mitigation: the skill lists each harness and says to ask when unsure.
 - Risk / impact / mitigation: `init-change.sh` gains an argument and breaks existing calls. Mitigation: print the new usage and update `README.md` in the same PR.
 
 ## Open Questions
 
-- Does TOOLS automation move an issue on a push of `devin/tools-20-...`? (needed from Doug, blocker for apply: yes)
-- These skills also sync to Codex and GitHub Copilot surfaces. Which prefix and `Agent:` value do other harnesses use? (needed from Doug, blocker for apply: yes)
-- For LINEAR and GITHUB changes, is the footer line `Jira:` omitted? Proposed: yes; branch, title and `Refs:` still carry the key (`gh-12`, `GH-12`). (needed from Doug, blocker for apply: no)
+No unresolved ambiguity. Settled:
+
+- Lowercase keys in branch names are assumed to match tracker automation.
+- Codex and Copilot are harnesses with their own prefix and `Agent:` value.
+- `hotfix/` branches are accepted without a warning.
+- For LINEAR and GITHUB changes the `Jira:` footer line is omitted, as this proposal proposed when approved.
 
 ## Change Control
 

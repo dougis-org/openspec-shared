@@ -134,7 +134,7 @@ In outline:
 3. Before every commit: `openspec-review-code` in a sub-agent; apply the clearly-correct findings.
 4. Run the repo's CI-equivalent checks (tests, build, lint/static analysis, security, coverage);
    all must pass before any push.
-5. Open the PR with the title `<KEY>: <title>` (the issue key from `.openspec.yaml`), then let `pr-reviewer` drive it to merge.
+5. Open the PR with the title `[<KEY>] <title>` (the issue key from `.openspec.yaml`) and the attribution footer, then let `pr-reviewer` drive it to merge.
 
 > [!IMPORTANT]
 > Apply is complete only when the PR is merged with every required check passing. A failing
@@ -148,10 +148,10 @@ Owned by `skills/openspec-archive-change/SKILL.md`:
 1. Verify the PR is merged, CI passed and comments are resolved; finalize `tasks.md`.
 2. Sync approved delta specs into `openspec/specs/`, fixing relative links to the archive location.
 3. Move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` in a **single commit**.
-4. Publish through a `doc/archive-YYYY-MM-DD-<name>` branch and PR with auto-merge — never push
+4. Publish through a `<prefix>/<key>-archive-<name>` branch and PR with auto-merge — never push
    directly to the default branch.
 5. From the primary checkout: `git worktree remove .worktrees/<name>`, `git fetch --prune`,
-   `git branch -d <feature-branch> doc/archive-YYYY-MM-DD-<name>`.
+   `git branch -d <feature-branch> <archive-branch>`.
 
 ---
 

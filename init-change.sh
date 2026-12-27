@@ -1,9 +1,11 @@
 #!/bin/sh
 # init-change.sh — Initialize an OpenSpec change in an isolated git worktree.
-# Usage: init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]
+# Usage: init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> <prefix> [site]
+# prefix names the agent harness: cc, oc, ag, devin, codex or copilot.
 # site is required for JIRA unless the change already records x-tracker-site.
 #
-# Creates .worktrees/<change-name>/ on branch <KEY>/<change-name> from origin/<default>,
+# Creates .worktrees/<change-name>/ on branch <prefix>/<lowercase-key>-<change-name> from
+# origin/<default>, or on the change's existing branch (any prefix, or <KEY>/<change-name>),
 # runs `openspec new change` only if the change is absent, and inserts the missing
 # x-tracker-used / x-tracker-key / x-tracker-site lines in its .openspec.yaml. Existing
 # values are kept; a differing requested value is reported, not written. Safe to re-run.
@@ -15,16 +17,22 @@ set -e
 CHANGE_NAME="$1"
 TRACKER="$2"
 KEY="$3"
-SITE="$4"
+PREFIX="$4"
+SITE="$5"
 
-if [ -z "$CHANGE_NAME" ] || [ -z "$TRACKER" ] || [ -z "$KEY" ]; then
-  echo "Usage: $0 <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]" >&2
+if [ -z "$CHANGE_NAME" ] || [ -z "$TRACKER" ] || [ -z "$KEY" ] || [ -z "$PREFIX" ]; then
+  echo "Usage: $0 <change-name> <JIRA|LINEAR|GITHUB> <KEY> <prefix> [site]" >&2
   exit 1
 fi
 
 case "$TRACKER" in
   JIRA|LINEAR|GITHUB) ;;
   *) echo "Invalid tracker: \"$TRACKER\". Use JIRA, LINEAR or GITHUB." >&2; exit 1 ;;
+esac
+
+case "$PREFIX" in
+  cc|oc|ag|devin|codex|copilot) ;;
+  *) echo "Invalid prefix: \"$PREFIX\". Use cc, oc, ag, devin, codex or copilot." >&2; exit 1 ;;
 esac
 
 # GitHub's tracker location is a repository, so it may be github.com/OWNER/REPO.
@@ -61,12 +69,45 @@ REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
   exit 1
 }
 
-BRANCH_NAME="$KEY/$CHANGE_NAME"
+SLUG="$(echo "$KEY" | tr '[:upper:]' '[:lower:]')-$CHANGE_NAME"
+BRANCH_NAME="$PREFIX/$SLUG"
 WORKTREE_PATH="$REPO_ROOT/.worktrees/$CHANGE_NAME"
+
+# Prints the change's existing branch under a ref namespace, preferring the requested prefix.
+find_branch() {
+  for candidate in "$BRANCH_NAME" "cc/$SLUG" "oc/$SLUG" "ag/$SLUG" "devin/$SLUG" \
+    "codex/$SLUG" "copilot/$SLUG" "$KEY/$CHANGE_NAME"; do
+    if git -C "$REPO_ROOT" show-ref --verify -q "$1/$candidate"; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# ── Find the branch ─────────────────────────────────────────────────────────
+
+# EXISTING_REF stays empty when the branch has to be created.
+EXISTING_REF=""
+HAS_WORKTREE=""
+if git -C "$REPO_ROOT" worktree list | grep -q "$WORKTREE_PATH"; then
+  HAS_WORKTREE=1
+  CURRENT_BRANCH="$(git -C "$WORKTREE_PATH" branch --show-current)"
+  BRANCH_NAME="${CURRENT_BRANCH:-$BRANCH_NAME}"
+elif FOUND="$(find_branch refs/heads)"; then
+  BRANCH_NAME="$FOUND"
+  EXISTING_REF="refs/heads/$FOUND"
+else
+  git -C "$REPO_ROOT" fetch -q --prune origin
+  if FOUND="$(find_branch refs/remotes/origin)"; then
+    BRANCH_NAME="$FOUND"
+    EXISTING_REF="refs/remotes/origin/$FOUND"
+  fi
+fi
 
 if [ "$TRACKER" = JIRA ] && [ -z "$SITE" ] &&
   ! { cat "$WORKTREE_PATH/openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null ||
-      git -C "$REPO_ROOT" show "refs/heads/$BRANCH_NAME:openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null; } |
+      git -C "$REPO_ROOT" show "$EXISTING_REF:openspec/changes/$CHANGE_NAME/.openspec.yaml" 2>/dev/null; } |
     grep -qE '^x-tracker-site:'; then
   echo "A JIRA change needs a site, such as example.atlassian.net." >&2
   exit 1
@@ -74,19 +115,18 @@ fi
 
 # ── Worktree setup ──────────────────────────────────────────────────────────
 
-# Check if a worktree for this change already exists
-if git -C "$REPO_ROOT" worktree list | grep -q "$WORKTREE_PATH"; then
+if [ -n "$HAS_WORKTREE" ]; then
   echo "Worktree already exists at $WORKTREE_PATH — skipping creation"
-  CURRENT_BRANCH="$(git -C "$WORKTREE_PATH" branch --show-current)"
-  BRANCH_NAME="${CURRENT_BRANCH:-$BRANCH_NAME}"
-elif git -C "$REPO_ROOT" branch --list "$BRANCH_NAME" | grep -q "$BRANCH_NAME"; then
+elif [ "$EXISTING_REF" = "refs/heads/$BRANCH_NAME" ]; then
   # Branch exists (e.g. after a crash or manual cleanup) — re-attach worktree
   echo "Branch $BRANCH_NAME exists — re-attaching worktree at $WORKTREE_PATH"
   git -C "$REPO_ROOT" worktree add "$WORKTREE_PATH" "$BRANCH_NAME"
+elif [ -n "$EXISTING_REF" ]; then
+  echo "Branch $BRANCH_NAME exists on origin — checking it out at $WORKTREE_PATH"
+  git -C "$REPO_ROOT" worktree add --track "$WORKTREE_PATH" -b "$BRANCH_NAME" "origin/$BRANCH_NAME"
 else
   # Fresh start: create branch + worktree
   echo "Creating worktree at $WORKTREE_PATH on branch $BRANCH_NAME"
-  git -C "$REPO_ROOT" fetch -q origin
   DEFAULT_BRANCH="$(git -C "$REPO_ROOT" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')"
   DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
   git -C "$REPO_ROOT" worktree add "$WORKTREE_PATH" -b "$BRANCH_NAME" "origin/$DEFAULT_BRANCH"
@@ -129,7 +169,7 @@ echo ""
 echo "All work on this change happens inside the worktree:"
 echo "  cd $WORKTREE_PATH"
 echo ""
-echo "The branch is not pushed yet (tracker automation starts on the first push):"
+echo "Push the branch if it is not on origin yet (tracker automation starts on the first push):"
 echo "  git push -u origin $BRANCH_NAME"
 echo ""
 echo "Create each artifact from the schema (they are not pre-copied):"

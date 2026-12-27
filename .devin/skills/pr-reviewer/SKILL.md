@@ -53,5 +53,6 @@ This skill is the single home for the PR triage loop: `openspec-apply-change`, `
 - **Iterate at most twice.** After two fix-and-push iterations the third assessment is final: if failing tests, open threads, or blocking checks remain, stop and escalate to the user with the remaining items. Never start a fourth iteration.
 - Priorities are strict: no comment work until build and tests are green; no secondary check work until threads are resolved.
 - Never say "the PR will merge when CI passes" and stop; keep watching until `MERGED` or `CLOSED`.
+- End every commit message with the attribution trailers from `skills/issue-tracker/SKILL.md` (`Refs:` is the key from the change or the PR title).
 - Batch related fixes into one commit per iteration. Be polite and constructive with reviewers.
 - Never resolve a thread to make the count look clean. Never force-merge or use `--admin`.
