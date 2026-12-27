@@ -4,9 +4,9 @@ Resolve the cloud id once per session with `getAccessibleAtlassianResources` (ma
 
 ## Prerequisite: Jira automation
 
-Agents never move status. Configure automation so that a branch push whose name contains the key moves the issue to In Progress, an opened PR whose title contains the key moves it to In Review, and a deployment moves it to Done. A PR merge does not close the issue. Repos that never deploy need a manual Done or a release-based rule.
+Agents never move status. Configure automation so that a branch push whose name contains the key (lowercase in branch names, assumed to match) moves the issue to In Progress, an opened PR whose title contains the key moves it to In Review, and a deployment moves it to Done. A PR merge does not close the issue. Repos that never deploy need a manual Done or a release-based rule.
 
-Archive doc PRs carry the key too and are not implementation work. Add a condition to each rule that skips branches matching `<KEY>/archive-*` and PR titles starting `<KEY>: docs: archive `, so archiving does not move the issue.
+Archive doc PRs carry the key too and are not implementation work. Add a condition to each rule that skips branches matching `*/<key>-archive-*` and PR titles starting `[<KEY>] docs: archive `, so archiving does not move the issue.
 
 ## Operations
 

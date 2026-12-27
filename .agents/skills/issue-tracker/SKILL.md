@@ -27,11 +27,42 @@ Provider-independent rules. Provider commands live in `references/<provider>.md`
 - **assign**: assign the issue to the current user.
 - **next**: list the next unblocked, unassigned issue(s): key, summary, status, links only. Read-only.
 
-## Naming (derived from `x-tracker-key`)
+## Naming and attribution
 
-- Branch: `<KEY>/<change-name>`. Worktree: `.worktrees/<change-name>`.
-- PR title: `<KEY>: <title>`. Archive doc-PR branch: `<KEY>/archive-<change-name>`.
-- Keys are uppercase; tracker automation does not match lowercase.
+`<KEY>` is `x-tracker-key` (uppercase); `<key>` is the same in lowercase, used only in branch names. `<prefix>`, `<agent>` and `<Harness>` name the harness you are running in; if unsure, ask.
+
+| `<Harness>` | `<prefix>` | `<agent>` |
+|---|---|---|
+| Claude Code | `cc` | `claude-code` |
+| OpenCode | `oc` | `opencode` |
+| Antigravity | `ag` | `antigravity` |
+| Devin | `devin` | `devin` |
+| Codex | `codex` | `codex` |
+| Copilot | `copilot` | `copilot` |
+
+- Branch: `<prefix>/<key>-<change-name>`. Worktree: `.worktrees/<change-name>`.
+- A change keeps one branch. Reuse an existing one, local or on `origin`, whatever its prefix, including a legacy `<KEY>/<change-name>`.
+- Archive doc-PR branch: `<prefix>/<key>-archive-<change-name>`.
+- A fix that needs no change may use `hotfix/<slug>`.
+- PR title: `[<KEY>] <title>`.
+- Every commit message ends with these trailers, after a blank line:
+
+  ```
+  Agent: <agent>
+  Refs: <KEY>
+  Co-authored-by: <Harness> <noreply@agent.local>
+  ```
+
+  Use the harness's official co-author identity when it has one.
+- Every PR body ends with this footer:
+
+  ```
+  Jira: <KEY>
+  Generated with: <Harness> (<Model, if known>)
+  ```
+
+  Omit the `Jira:` line for LINEAR and GITHUB.
+- Work with no issue uses `<prefix>/no-ticket-<slug>` and omits `Refs:` and `Jira:`.
 
 ## Rules
 

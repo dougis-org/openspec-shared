@@ -36,7 +36,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 3. **Enter the change's worktree**
 
-   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise create it as the propose skill does (`git fetch origin`, then `git worktree add .worktrees/<name> <KEY>/<name>` if the branch exists on remote, else branch from `origin/<default>`). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
+   All implementation happens in `.worktrees/<name>`, never the primary checkout. `cd` into it if it exists (`git worktree list`); otherwise get the issue key first (`x-tracker-key` from the change's `.openspec.yaml`; if absent, ask the user for one), then create the worktree as the propose skill does (`git fetch origin`, then `git worktree add .worktrees/<name> <branch>` if the change already has a branch, else create `<prefix>/<key>-<name>` from `origin/<default>`). Confirm the branch is pushed. Never checkout a different branch in the primary checkout.
 
 4. **Preflight**
 
@@ -44,7 +44,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 
 5. **Branch and issue key**
 
-   Read `x-tracker-key` from the change's `.openspec.yaml` (see `skills/issue-tracker/SKILL.md`). Without it, treat the change as having no linked issue and ask the user for one before continuing. Work on `<KEY>/<change-name>`: reuse it if propose pushed it, otherwise create it from `origin/<default>`. Never change issue status: tracker automation does it.
+   Read `x-tracker-key` from the change's `.openspec.yaml` (see `skills/issue-tracker/SKILL.md`). Without it, treat the change as having no linked issue: ask the user for one (unless step 3 already did) and record the `x-tracker-*` keys before continuing. Work on the change's branch: reuse an existing one (any prefix), otherwise create `<prefix>/<key>-<change-name>` from `origin/<default>`. Every commit ends with the `issue-tracker` skill's attribution trailers. Never change issue status: tracker automation does it.
 
 6. **Implement tasks (strict BDD/TDD)**
 
@@ -68,7 +68,7 @@ Optional change name. If omitted, infer from context; auto-select if only one ac
 9. **Commit, push, open PR** *(all tasks done, validation green)*
 
    - Commit and push the working branch.
-   - Open the PR to the default branch with the title `<KEY>: <title>` (the key moves the issue to In Review) and announce the URL. Propose opened no PR; this is the only one.
+   - Open the PR to the default branch with the title `[<KEY>] <title>` (the key moves the issue to In Review), end its body with the attribution footer, and announce the URL. Propose opened no PR; this is the only one.
 
 10. **PR triage loop**
 

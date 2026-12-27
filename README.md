@@ -60,7 +60,7 @@ Declare the repo's tracker in `AGENTS.md`:
 - project: KEY
 ```
 
-Each change records `x-tracker-used`, `x-tracker-key` and `x-tracker-site` in its `.openspec.yaml`. Agents never move issue status: configure tracker automation (Jira: branch push gives In Progress, PR open gives In Review, deployment gives Done; PR merge does not close the issue). Branches are `<KEY>/<change-name>` and PR titles start with `<KEY>: `.
+Each change records `x-tracker-used`, `x-tracker-key` and `x-tracker-site` in its `.openspec.yaml`. Agents never move issue status: configure tracker automation (Jira: branch push gives In Progress, PR open gives In Review, deployment gives Done; PR merge does not close the issue). Branches are `<prefix>/<key>-<change-name>` (lowercase key; `cc`, `oc`, `ag`, `devin`, `codex` or `copilot`) and PR titles start with `[<KEY>] `; commit trailers and the PR footer are defined in `skills/issue-tracker/SKILL.md`.
 
 ---
 
@@ -126,27 +126,27 @@ For an in-depth, step-by-step walkthrough of the end-to-end spec-driven developm
 ### Scaffold a new change
 
 ```sh
-sh scripts/init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]   # site is required for JIRA
+sh scripts/init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> <prefix> [site]   # site is required for JIRA
 ```
 
-`change-name` must be **kebab-case** (e.g. `add-login`). `KEY` is the uppercase issue key (e.g. `TOOLS-7`); the branch is `<KEY>/<change-name>` and `.openspec.yaml` gets `x-tracker-used`, `x-tracker-key` and `x-tracker-site`. Re-running is safe.
+`change-name` must be **kebab-case** (e.g. `add-login`). `KEY` is the uppercase issue key (e.g. `TOOLS-7`); `prefix` is the agent harness (`cc`, `oc`, `ag`, `devin`, `codex` or `copilot`); the branch is `<prefix>/<key>-<change-name>` with the key lowercased, and `.openspec.yaml` gets `x-tracker-used`, `x-tracker-key` and `x-tracker-site`. Re-running is safe.
 
 Examples:
 
 ```sh
-sh scripts/init-change.sh add-dark-mode JIRA TOOLS-7 dougis.atlassian.net
+sh scripts/init-change.sh add-dark-mode JIRA TOOLS-7 cc dougis.atlassian.net
 
 # Via npm (if package.json is wired)
-npm run opsx:init-change -- add-dark-mode JIRA TOOLS-7 dougis.atlassian.net
+npm run opsx:init-change -- add-dark-mode JIRA TOOLS-7 cc dougis.atlassian.net
 ```
 
-This creates the change's worktree (`.worktrees/<change-name>`) on branch `<KEY>/<change-name>`,
+This creates the change's worktree (`.worktrees/<change-name>`) on branch `<prefix>/<key>-<change-name>`, or on the change's existing branch,
 then runs `openspec new change <change-name>`. Artifacts are not pre-copied: generate each one
 from the schema with `openspec instructions <artifact> --change <change-name> --json`, which
 returns the template, instruction and rules for that step.
 
 The propose skill creates the worktree the same way but from the current remote default branch
-(`git worktree add .worktrees/<name> -b <name> origin/<default-branch>`, then pushes it), so the
+(`git worktree add .worktrees/<name> -b <prefix>/<key>-<name> origin/<default-branch>`, then pushes it), so the
 feature branch starts from current history.
 
 The shared workflow expects local cleanup after merge and archive: archive the completed
