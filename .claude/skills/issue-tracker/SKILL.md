@@ -22,7 +22,7 @@ Provider-independent rules. Provider commands live in `references/<provider>.md`
 ## Operations (each reference gives the commands)
 
 - **parse**: turn a user-supplied ref (key, number, URL) into the uppercase key.
-- **fetch**: read only the fields needed. Read the description only when it is the basis for a proposal.
+- **fetch**: read only the fields needed. Read the description only when it is the basis for an exploration or proposal.
 - **create**: make an issue from a title and summary; return its key.
 - **assign**: assign the issue to the current user.
 - **next**: list the next unblocked, unassigned issue(s): key, summary, status, links only. Read-only.

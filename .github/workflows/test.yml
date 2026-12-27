@@ -16,3 +16,4 @@ jobs:
         with:
           persist-credentials: false
       - run: sh tests/bootstrap.test.sh
+      - run: sh tests/init-change.test.sh

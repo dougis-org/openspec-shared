@@ -4,9 +4,13 @@ Uses `gh`. `x-tracker-key` is `GH-<N>` for issue number N (an uppercase, hyphena
 
 ## Operations
 
-- **parse**: `N`, `#N`, `OWNER/REPO#N` or an issue URL gives the number.
-- **fetch**: `gh issue view <N> --json title,state` (add `body` only for a proposal basis).
+- **parse**: `N`, `#N`, `OWNER/REPO#N` or an issue URL gives the number, and the last two forms also give `OWNER/REPO`. Keep it: pass `-R OWNER/REPO` on every later `gh issue` call, and record `x-tracker-site: github.com/OWNER/REPO` for a change. Without it, use the recorded `x-tracker-site`, else the current repo.
+- **fetch**: `gh issue view <N> --json title,state` (add `body` only when the issue is the basis for an exploration or proposal).
 - **create**: `gh issue create --title <t> --body <b>`; the printed URL gives the number.
 - **assign**: `gh issue edit <N> --add-assignee @me`.
-- **next**: `gh issue list --assignee @me --state open --json number,title,labels --limit 5`, then `gh issue list --search "no:assignee" --state open --json number,title,labels --limit 5`. Only the `blocked` label marks a blocked issue; skip those.
-- **link**: GitHub only: end the PR body with `Closes #N` if the team wants merge-time closing (this is GitHub's own mechanism; other providers use the key in the PR title).
+- **next**: `gh issue list --assignee @me --state open --json number,title,labels --limit 5`, then `gh issue list --search "no:assignee" --state open --json number,title,labels --limit 5`. Raise `--limit` while it returns that many and no candidate survives the checks below. Skip an issue that has the `blocked` label, an open blocker (`gh api repos/OWNER/REPO/issues/<N>/dependencies/blocked_by` returns an entry with `state: open`) or an open PR that will close it (the query below returns a node with `state: OPEN`):
+
+  ```bash
+  gh api graphql -F owner=OWNER -F repo=REPO -F number=<N> -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){closedByPullRequestsReferences(first:20,includeClosedPrs:false){nodes{url state}}}}}'
+  ```
+- **link**: GitHub only: end the PR body with `Closes #N`, or `Closes OWNER/REPO#N` when the issue is in a different repo from the PR, if the team wants merge-time closing (this is GitHub's own mechanism; other providers use the key in the PR title).

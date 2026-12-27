@@ -39,6 +39,8 @@ A kebab-case change name or a description of what to build, or an issue referenc
    git push -u origin "<KEY>/<name>"
    ```
 
+   If the worktree already exists (`init-change.sh` does not push), push whichever branch it has checked out: `git -C ".worktrees/<name>" push -u origin HEAD`.
+
    The branch name carries the issue key so tracker automation can find it. Propose opens no PR; apply reuses this branch and opens the only PR.
 
    If `.worktrees/` is not already ignored, add it to `.git/info/exclude` (local, untracked) instead of editing the primary checkout, and include a `.gitignore` entry in the change's own PR; then `cd ".worktrees/<name>"`. Run every command and write every file for this change from inside it.
@@ -63,6 +65,8 @@ A kebab-case change name or a description of what to build, or an issue referenc
    - Verify the file exists, and show `Created <artifact-id>`.
 
    Continue until every artifact the status listed is done; that is the apply-ready state. For `tasks.md` and `tests.md`, follow the schema instruction and rules (test-first BDD/TDD, pre-commit review, CI-equivalent validation as part of done) and reference the apply skill for process; do not restate it. If an artifact needs input because context is unclear, ask and continue.
+
+7. **Publish the artifacts.** Commit `openspec/changes/<name>/` (message `<KEY>: docs: propose <name>`) and `git push`, so the branch on the remote carries them. Do this when pausing for proposal approval and again after the remaining artifacts. Open no PR.
 
 ## Output
 

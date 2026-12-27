@@ -126,7 +126,7 @@ For an in-depth, step-by-step walkthrough of the end-to-end spec-driven developm
 ### Scaffold a new change
 
 ```sh
-sh scripts/init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]
+sh scripts/init-change.sh <change-name> <JIRA|LINEAR|GITHUB> <KEY> [site]   # site is required for JIRA
 ```
 
 `change-name` must be **kebab-case** (e.g. `add-login`). `KEY` is the uppercase issue key (e.g. `TOOLS-7`); the branch is `<KEY>/<change-name>` and `.openspec.yaml` gets `x-tracker-used`, `x-tracker-key` and `x-tracker-site`. Re-running is safe.
