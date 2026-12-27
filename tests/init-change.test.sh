@@ -98,4 +98,16 @@ git branch -q -D cc/tools-30-add-h
 check "a remote branch that records the site needs none" init add-h JIRA TOOLS-30 devin
 check "and is the branch used" on add-h cc/tools-30-add-h
 
+git branch -q feature/eng-26-any-local origin/main
+init any-local LINEAR ENG-26 devin
+check "a local branch with any other prefix is reused" on any-local feature/eng-26-any-local
+git push -q origin origin/main:refs/heads/someone/eng-27-any-remote
+git update-ref -d refs/remotes/origin/someone/eng-27-any-remote
+init any-remote LINEAR ENG-27 devin
+check "a remote branch with any other prefix is reused" on any-remote someone/eng-27-any-remote
+git branch -q cc/eng-280-near origin/main
+git branch -q cc/eng-28-near-miss origin/main
+init near LINEAR ENG-28 devin
+check "a different key or change name is not reused" on near devin/eng-28-near
+
 exit $FAILED

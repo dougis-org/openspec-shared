@@ -73,16 +73,17 @@ SLUG="$(echo "$KEY" | tr '[:upper:]' '[:lower:]')-$CHANGE_NAME"
 BRANCH_NAME="$PREFIX/$SLUG"
 WORKTREE_PATH="$REPO_ROOT/.worktrees/$CHANGE_NAME"
 
-# Prints the change's existing branch under a ref namespace, preferring the requested prefix.
+# Prints the change's existing branch under a ref namespace: the requested prefix first,
+# then any other prefix, then the legacy <KEY>/<change-name>.
 find_branch() {
-  for candidate in "$BRANCH_NAME" "cc/$SLUG" "oc/$SLUG" "ag/$SLUG" "devin/$SLUG" \
-    "codex/$SLUG" "copilot/$SLUG" "$KEY/$CHANGE_NAME"; do
-    if git -C "$REPO_ROOT" show-ref --verify -q "$1/$candidate"; then
-      echo "$candidate"
-      return 0
-    fi
-  done
-  return 1
+  ref="$1/$BRANCH_NAME"
+  git -C "$REPO_ROOT" show-ref --verify -q "$ref" ||
+    ref="$(git -C "$REPO_ROOT" for-each-ref --count=1 --format='%(refname)' "$1/*/$SLUG")"
+  if [ -z "$ref" ]; then
+    ref="$1/$KEY/$CHANGE_NAME"
+    git -C "$REPO_ROOT" show-ref --verify -q "$ref" || return 1
+  fi
+  echo "${ref#"$1/"}"
 }
 
 # ── Find the branch ─────────────────────────────────────────────────────────
