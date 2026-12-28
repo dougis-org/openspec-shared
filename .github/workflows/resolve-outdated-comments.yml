@@ -10,4 +10,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: dougis-org/cicd-tooling/.github/workflows/resolve-outdated-comments.yml@main
+    uses: dougis-org/cicd-tooling/.github/workflows/resolve-outdated-comments.yml@0c9e1e32eac7a39dfc43e8d794fa24858ef9494f # main
