@@ -4,7 +4,7 @@ Uses `gh`. `x-tracker-key` is `GH-<N>` for issue number N (an uppercase, hyphena
 
 ## Operations
 
-- **parse**: `N`, `#N`, `OWNER/REPO#N` or an issue URL gives the number, and the last two forms also give `OWNER/REPO`. Keep it: pass `-R OWNER/REPO` on every later `gh issue` call, and record `x-tracker-site: github.com/OWNER/REPO` for a change. Without it, use the recorded `x-tracker-site`, else the current repo.
+- **parse**: `N`, `#N`, `GH-N` (case-insensitive), `OWNER/REPO#N` or an issue URL gives the number. Normalize it to `GH-<N>` for the tracker key. The last two forms also give `OWNER/REPO`. Keep it: pass `-R OWNER/REPO` on every later `gh issue` call, and record `x-tracker-site: github.com/OWNER/REPO` for a change. Without it, use the recorded `x-tracker-site`, else the current repo.
 - **fetch**: `gh issue view <N> --json title,state` (add `body` only when the issue is the basis for an exploration or proposal).
 - **create**: `gh issue create --title <t> --body <b>`; the printed URL gives the number.
 - **assign**: `gh issue edit <N> --add-assignee @me`.

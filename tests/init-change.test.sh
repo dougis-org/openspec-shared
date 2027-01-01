@@ -40,6 +40,8 @@ check "prints the push command" grep -q 'git push -u origin devin/tools-1-add-a'
 check "re-run without the recorded site succeeds" init add-a JIRA TOOLS-1 devin
 git -C .worktrees/add-a switch -q -c other-branch
 check "existing worktree on another branch succeeds" init add-a JIRA TOOLS-1 devin
+check "and stays on that branch" test "$(git -C .worktrees/add-a branch --show-current)" = other-branch
+check "and reports that branch in the summary" grep -qx '  Branch:   other-branch' "$TMP/out"
 check "and prints that branch in the push command" grep -q 'git push -u origin other-branch' "$TMP/out"
 init add-f JIRA TOOLS-6 devin example.atlassian.net
 git -C .worktrees/add-f add -A
